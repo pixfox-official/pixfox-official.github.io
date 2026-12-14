@@ -1,127 +1,162 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="google-site-verification" content="vqMCpTzRqPiH6Cpz29CKfXXrmffsQywSFYX_FRdCoEY" />
-    <meta name="description" content="PixFox — яркий и добрый лисёнок, его мир, творчество и проекты.">
-    <link rel="canonical" href="https://pixfox-official.github.io/">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"
-    <title>PixFox - Веселый и добрый лисичка</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PixFox — мир творчества, дружбы и приключений. Знакомьтесь с PixFox и его проектами.">
+  <meta name="theme-color" content="#15171b">
+  <link rel="canonical" href="https://pixfox-official.github.io/">
+  <title>PixFox — мир приключений</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <nav class="navbar">
-            <div class="logo">🦊 PixFox</div>
-            <ul class="nav-menu">
-                <li><a href="#home">Главная</a></li>
-                <li><a href="#about">Обо мне</a></li>
-                <li><a href="#features">Особенности</a></li>
-                <li><a href="#contact">Контакты</a></li>
-            </ul>
-        </nav>
-    </header>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
-    <!-- Hero Section -->
-    <section id="home" class="hero">
-        <div class="hero-content">
-            <div class="hero-text">
-                <h1 class="title">Привет! Я <span class="highlight">PixFox</span></h1>
-                <p class="subtitle">Веселый и добрый лисичка с ярким миром</p>
-                <a href="#about" class="cta-button">Узнать больше</a>
-            </div>
-            <div class="hero-emoji">🦊</div>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="wordmark" href="#home" aria-label="PixFox — на главную">PIXFOX<span>.</span></a>
+
+      <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Основная навигация">
+        <a href="#home" class="nav-link active">Главная</a>
+        <a href="#about" class="nav-link">О PixFox</a>
+        <a href="#world" class="nav-link">Мир</a>
+        <a href="#projects" class="nav-link">Проекты</a>
+        <a href="#contact" class="nav-link">Контакты</a>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-label="Включить светлую тему" title="Переключить тему">
+        <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero section-shell" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> ДОБРО ПОЖАЛОВАТЬ В МОЙ МИР</p>
+        <h1>Каждое приключение <span>начинается с идеи.</span></h1>
+        <p class="hero-description">Привет! Я PixFox — мальчик-лис. Это мой уголок в интернете, где встречаются творчество, интересные задумки и новые открытия.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#about">Познакомиться <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#projects">Посмотреть проекты <span aria-hidden="true">→</span></a>
         </div>
+        <div class="hero-note"><span class="note-line"></span><span>Маленький шаг — начало большого пути.</span></div>
+      </div>
+
+      <div class="hero-art" role="img" aria-label="Иллюстрация фантастической долины с горами, соснами, тропой и светящимся порталом">
+        <div class="art-glow"></div>
+        <svg class="adventure-scene" viewBox="0 0 620 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34313d"/><stop offset="1" stop-color="#1b2930"/></linearGradient>
+            <linearGradient id="portal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc36d"/><stop offset="1" stop-color="#f07828"/></linearGradient>
+            <linearGradient id="path" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#b76b35"/><stop offset="1" stop-color="#633c32"/></linearGradient>
+          </defs>
+          <rect x="18" y="18" width="584" height="484" rx="28" fill="url(#sky)"/>
+          <circle cx="472" cy="105" r="43" fill="#ffd59a" opacity=".13"/>
+          <circle cx="472" cy="105" r="26" fill="#ffd59a" opacity=".25"/>
+          <path d="m18 310 116-126 88 92 103-147 111 140 77-86 89 102v217H18Z" fill="#303c45"/>
+          <path d="m18 352 120-112 85 77 108-112 110 116 76-75 85 90v166H18Z" fill="#26363b"/>
+          <path d="m134 184 34 38-34-12-32 24Zm191-55 38 48-40-19-32 22Zm188 54 28 31-30-10-26 17Z" fill="#d4d1c8" opacity=".7"/>
+          <path d="M18 389q110-70 210-23t190-5q95-55 184 9v132H18Z" fill="#1d302d"/>
+          <path d="M18 432q120-62 222-18t188-12q93-45 174 16v66H18Z" fill="#172a27"/>
+          <path d="M276 502c31-66 43-111 50-150 8-45 25-74 58-94 22-13 45-12 62-2-37 7-52 31-52 59 0 34 22 65 47 93 24 27 44 57 56 94Z" fill="url(#path)" opacity=".95"/>
+          <ellipse cx="390" cy="261" rx="54" ry="77" fill="#f18a36" opacity=".17"/>
+          <path d="M356 292v-44a34 34 0 0 1 68 0v44" fill="none" stroke="#ffb45c" stroke-width="8" opacity=".95"/>
+          <path d="M367 292v-44a23 23 0 0 1 46 0v44" fill="none" stroke="url(#portal)" stroke-width="5"/>
+          <path d="M379 292v-40a11 11 0 0 1 22 0v40" fill="#ffc16f" opacity=".25"/>
+          <g fill="#132521">
+            <path d="m86 405 30-89 30 89h-18l23 43H81l23-43Z"/>
+            <path d="m160 430 24-72 25 72h-15l19 35h-57l19-35Z"/>
+            <path d="m494 397 30-90 31 90h-19l23 43h-69l23-43Z"/>
+            <path d="m548 427 22-65 23 65h-14l18 33h-53l18-33Z"/>
+          </g>
+          <g fill="#ffcf8a">
+            <circle cx="91" cy="119" r="2.5"/><circle cx="226" cy="86" r="2"/><circle cx="367" cy="94" r="2.5"/><circle cx="540" cy="191" r="2"/><circle cx="280" cy="205" r="2"/>
+          </g>
+          <path d="M48 470q46-19 90 0m370-5q37-15 66 0" stroke="#73917a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="38" y="38" width="112" height="30" rx="15" fill="#ffffff" opacity=".08"/>
+          <circle cx="55" cy="53" r="4" fill="#ff9b45"/>
+          <text x="68" y="57" fill="#f3e9dc" font-size="10" font-family="sans-serif" letter-spacing="1.5">NEW HORIZONS</text>
+        </svg>
+        <div class="art-caption"><span class="caption-mark">✦</span><span>Впереди — целый мир открытий</span></div>
+      </div>
+      <div class="hero-index" aria-hidden="true">01 / EXPLORE</div>
     </section>
 
-    <!-- About Section -->
-    <section id="about" class="about">
-        <div class="container">
-            <h2>О PixFox</h2>
-            <div class="about-grid">
-                <div class="about-card">
-                    <div class="card-emoji">😊</div>
-                    <h3>Добрый</h3>
-                    <p>PixFox - это сердечный лисичка, который всегда готов помочь и поддержать всех вокруг</p>
-                </div>
-                <div class="about-card">
-                    <div class="card-emoji">🎉</div>
-                    <h3>Веселый</h3>
-                    <p>Жизнь - это праздник! PixFox разносит радость и позитивную энергию куда бы ни пошел</p>
-                </div>
-                <div class="about-card">
-                    <div class="card-emoji">✨</div>
-                    <h3>Яркий</h3>
-                    <p>С ярким характером и земной харизмой, PixFox делает мир красочнее</p>
-                </div>
-            </div>
-        </div>
+    <section class="intro-section section-shell" id="about">
+      <div class="section-heading">
+        <p class="eyebrow">01 — ЗНАКОМСТВО</p>
+        <h2>Кто такой <span>PixFox?</span></h2>
+      </div>
+      <div class="intro-content">
+        <p class="intro-lead">Любопытный, добрый и творческий мальчик-лис, которому нравится придумывать новое.</p>
+        <p class="body-copy">На этом сайте можно узнать больше о PixFox, заглянуть в его мир и следить за творческими проектами. Здесь ещё много места для будущих историй и открытий.</p>
+      </div>
     </section>
 
-    <!-- Features Section -->
-    <section id="features" class="features">
-        <div class="container">
-            <h2>Что делает PixFox особенным</h2>
-            <div class="features-grid">
-                <div class="feature-item">
-                    <div class="feature-icon">🎨</div>
-                    <h3>Творчество</h3>
-                    <p>Креативный подход ко всему, что делает PixFox</p>
-                </div>
-                <div class="feature-item">
-                    <div class="feature-icon">🌟</div>
-                    <h3>Мудрость</h3>
-                    <p>Разумное поведение и дальновидность</p>
-                </div>
-                <div class="feature-item">
-                    <div class="feature-icon">💪</div>
-                    <h3>Сила</h3>
-                    <p>Неугасима энергия и настойчивость</p>
-                </div>
-                <div class="feature-item">
-                    <div class="feature-icon">❤️</div>
-                    <h3>Доброта</h3>
-                    <p>Большое сердце для всех друзей и близких</p>
-                </div>
-                <div class="feature-item">
-                    <div class="feature-icon">🚀</div>
-                    <h3>Амбиция</h3>
-                    <p>Стремление достичь больших высот</p>
-                </div>
-                <div class="feature-item">
-                    <div class="feature-icon">🌈</div>
-                    <h3>Оптимизм</h3>
-                    <p>Всегда видит луч света за облаками</p>
-                </div>
-            </div>
-        </div>
+    <section class="world-section section-shell" id="world">
+      <div class="section-heading heading-row">
+        <div><p class="eyebrow">02 — КАРТА МИРА</p><h2>Здесь всегда есть <span>что открыть.</span></h2></div>
+        <p class="heading-aside">Три направления, которые делают этот мир особенным.</p>
+      </div>
+      <div class="world-grid">
+        <article class="world-card card-explore">
+          <div class="card-art art-compass" aria-hidden="true"><span class="compass-ring">✦</span><span class="compass-needle"></span></div>
+          <p class="card-number">01 / ИССЛЕДОВАНИЕ</p><h3>Открывать новое</h3>
+          <p>Любопытство помогает находить необычные идеи и смотреть на привычные вещи по-другому.</p>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </article>
+        <article class="world-card card-create">
+          <div class="card-art art-spark" aria-hidden="true"><span>✳</span><i></i><b></b></div>
+          <p class="card-number">02 / ТВОРЧЕСТВО</p><h3>Создавать своё</h3>
+          <p>Истории, рисунки, анимация и проекты — у каждой задумки есть шанс стать чем-то большим.</p>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </article>
+        <article class="world-card card-friends">
+          <div class="card-art art-stars" aria-hidden="true"><span>✦</span><i>✧</i><b>✦</b></div>
+          <p class="card-number">03 / ДРУЖБА</p><h3>Делиться добром</h3>
+          <p>Хорошие приключения становятся интереснее, когда рядом есть друзья и единомышленники.</p>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </article>
+      </div>
     </section>
 
-    <!-- Contact Section -->
-    <section id="contact" class="contact">
-        <div class="container">
-            <h2>Давайте общаться!</h2>
-            <p class="contact-subtitle">PixFox ждет вас!</p>
-            <div class="contact-links">
-                <a href="https://github.com" class="contact-button">GitHub</a>
-                <a href="https://twitter.com" class="contact-button">Twitter</a>
-                <a href="mailto:hello@pixfox.com" class="contact-button">Email</a>
-            </div>
+    <section class="projects-section section-shell" id="projects">
+      <div class="projects-panel">
+        <div class="projects-copy">
+          <p class="eyebrow">03 — В РАЗРАБОТКЕ</p>
+          <h2>Лучшие истории<br><span>ещё впереди.</span></h2>
+          <p>Здесь будет появляться информация о творческих работах и проектах PixFox. Заглядывай сюда — впереди много интересного.</p>
+          <a class="button button-outline" href="https://github.com/pixfox-official" target="_blank" rel="noopener noreferrer">Мой GitHub <span aria-hidden="true">↗</span></a>
         </div>
+        <div class="project-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="project-star star-one">✦</div><div class="project-star star-two">✧</div>
+          <div class="project-sun"></div><div class="project-hill hill-one"></div><div class="project-hill hill-two"></div>
+          <div class="project-path"></div>
+        </div>
+      </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2026 PixFox. Сделано с ❤️ и радостью</p>
-            <p class="footer-emoji">🦊✨</p>
-        </div>
-    </footer>
+    <section class="contact-section section-shell" id="contact">
+      <p class="eyebrow">04 — НА СВЯЗИ</p>
+      <h2>До встречи <span>в приключениях!</span></h2>
+      <p>Следить за новыми задумками и проектами можно на GitHub.</p>
+      <a class="button button-primary" href="https://github.com/pixfox-official" target="_blank" rel="noopener noreferrer">Перейти на GitHub <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
 
-    <script src="script.js"></script>
+  <footer class="site-footer">
+    <a class="wordmark footer-mark" href="#home">PIXFOX<span>.</span></a>
+    <p>Создано с любопытством и любовью к творчеству.</p>
+    <span class="footer-copy">© <span id="year">2026</span> PixFox</span>
+  </footer>
+
+  <script src="script.js"></script>
 </body>
 </html>
