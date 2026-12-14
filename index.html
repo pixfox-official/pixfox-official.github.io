@@ -6,12 +6,47 @@
   <meta name="description" content="PixFox — анимация, пиксель-арт, Linux и путь в программирование.">
   <meta name="theme-color" content="#17191d">
   <title>PixFox — творю и учусь</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261214-fix1">
   <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js" defer></script>
-  <script src="script.js" defer></script>
+  <script src="script.js?v=20261214-fix1" defer></script>
+  <script src="fallback.js?v=20261214-fix1" defer></script>
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main">Перейти к содержимому</a>
-  <div id="app"><header class="site-header"><div class="nav-wrap"><a class="wordmark" href="index.html">PIXFOX<span>.</span></a><nav class="nav-links" aria-label="Основная навигация"><a href="index.html">Главная</a><a href="about.html">Обо мне</a><a href="learning.html">Обучение</a><a href="projects.html">Проекты</a><a href="toolbox.html">Инструменты</a><a href="contact.html">Контакты</a></nav></div></header><main id="main"><section class="hero container"><div><p class="eyebrow">АНИМАЦИЯ · LINUX · PIXEL ART</p><h1>Привет! Я <span class="accent">PixFox.</span></h1><p class="lead">Просто лис с компьютером, кучей пикселей и множеством идей. Оживляю стикменов, исследую Linux и учусь программировать шаг за шагом. 🧡</p><div class="actions"><a class="button" href="learning.html">Мой учебный путь ↗</a><a class="button secondary" href="about.html">Познакомиться</a></div></div><div class="hero-art" aria-hidden="true"><span class="art-label">✦ NEXT STOP: NEW IDEAS</span></div></section><section class="section"><div class="container"><h2>Идеи превращаются <span class="accent">в проекты.</span></h2><div class="grid"><article class="card"><h3>🎬 Анимация</h3><p>Создавать смешные истории и оживлять персонажей.</p></article><article class="card"><h3>🎨 Pixel Art</h3><p>Изучать пиксельную графику и находить свой стиль.</p></article><article class="card"><h3>💻 Программирование</h3><p>Начать с Haxe, а позже перейти к C++.</p></article></div></div></section></main><footer class="site-footer"><div class="footer-center"><a class="wordmark" href="index.html">PIXFOX<span>.</span></a><span>Учусь, пробую и создаю шаг за шагом.</span><span>© PixFox</span></div></footer><p class="footer-note">Этот сайт создан с помощью ИИ. Я постепенно изучаю веб-разработку и разбираюсь в коде.</p></div>
+  <div id="app">
+    <header class="site-header"><div class="nav-wrap">
+      <a class="wordmark" href="index.html" aria-label="PixFox — главная">🦊 Pix<span>Fox</span></a>
+      <nav class="nav-links" id="primary-nav" aria-label="Основная навигация">
+        <a class="active" href="index.html">Главная</a><a href="about.html">Обо мне</a><a href="learning.html">Обучение</a><a href="projects.html">Проекты</a><a href="toolbox.html">Инструменты</a><a href="contact.html">Контакты</a>
+      </nav>
+      <button class="language-toggle" type="button" aria-label="Переключить язык">🌐 <span>RU</span></button>
+      <button class="theme-toggle" type="button" aria-label="Включить светлую тему">☾</button>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Открыть меню">☰</button>
+    </div></header>
+    <main id="main">
+      <section class="hero container"><div>
+        <p class="eyebrow">АНИМАЦИЯ · LINUX · PIXEL ART</p>
+        <h1>Привет! Я <span class="accent">PixFox.</span></h1>
+        <p class="lead">Просто лис с компьютером, кучей пикселей и множеством идей. Оживляю стикменов, исследую Linux и учусь программировать шаг за шагом. 🧡</p>
+        <div class="actions"><a class="button" href="learning.html">Мой учебный путь ↗</a><a class="button secondary" href="about.html">Познакомиться</a></div>
+        <div class="hero-pills"><span>🦊 Творчество</span><span>🎬 Анимация</span><span>🐧 Open source</span></div>
+      </div><div class="hero-art" aria-label="Иллюстрация горной долины и портала">
+        <div class="moon"></div><div class="mountain back"></div><div class="mountain"></div><div class="mountain front"></div><div class="trail"></div><div class="portal"></div>
+        <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><span class="art-label">✦ NEXT STOP: NEW IDEAS</span>
+      </div></section>
+      <section class="section"><div class="container">
+        <div class="section-head"><div><p class="eyebrow">МОИ НАПРАВЛЕНИЯ</p><h2>Идеи превращаются <span class="accent">в проекты.</span></h2></div><p class="section-intro">Я пока учусь и пробую разные вещи. Вот что мне особенно интересно.</p></div>
+        <div class="grid">
+          <article class="card"><div class="card-icon">🎬</div><h3>Анимация</h3><p>Создавать смешные истории и учиться оживлять персонажей.</p><a class="small-link" href="projects.html">О проектах →</a></article>
+          <article class="card"><div class="card-icon">🎨</div><h3>Pixel Art</h3><p>Исследовать пиксельную графику и находить собственный стиль.</p><a class="small-link" href="toolbox.html">Мои инструменты →</a></article>
+          <article class="card"><div class="card-icon">💻</div><h3>Программирование</h3><p>Начать с Haxe, а позже перейти к C++ и собственным задумкам.</p><a class="small-link" href="learning.html">План обучения →</a></article>
+        </div>
+      </div></section>
+      <section class="section"><div class="container"><div class="feature-panel"><div class="feature-icon">🧡</div><div><p class="eyebrow">МОЙ ПРИНЦИП</p><h2>Маленькие шаги — <span class="accent">большие идеи.</span></h2><p class="muted">Не нужно торопиться или уметь всё сразу. Здесь я собираю свои интересы, учебные цели и будущие эксперименты.</p><a class="small-link" href="learning.html">Посмотреть мой прогресс →</a></div></div></div></section>
+      <section class="section"><div class="container"><div class="notice"><strong>Учусь вместе с ИИ 🤖</strong><br>Сайт создаётся с помощью искусственного интеллекта, а я параллельно разбираюсь, как всё устроено. Это часть моего учебного пути.</div></div></section>
+    </main>
+    <footer class="site-footer"><div class="footer-center"><a class="wordmark" href="index.html">🦊 Pix<span>Fox</span></a><span>Учусь, пробую и создаю шаг за шагом.</span><span>© 2026 PixFox</span></div></footer>
+    <p class="footer-note">🤖 Этот сайт создан с помощью ИИ. Я постепенно изучаю веб-разработку и разбираюсь в коде.</p>
+  </div>
 </body>
 </html>
