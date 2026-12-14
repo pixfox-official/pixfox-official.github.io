@@ -107,24 +107,22 @@
           <section class="content-section"><div class="panel"><div class="card-icon">✉️</div><h2>Электронная почта</h2><p class="muted">Для сообщений и предложений:</p><p><a class="button" href="mailto:pixfox.official@proton.me">pixfox.official@proton.me ↗</a></p><p class="muted">Также можно найти меня на GitHub.</p><a class="button secondary" href="https://github.com/pixfox-official" target="_blank" rel="noopener noreferrer">Открыть GitHub ↗</a></div></section>
         </main>`;
       const templates = {home,about,learning,projects,toolbox,contact};
-      return { header, footer, content:templates[page]||home };
+      return { page, nav, menuOpen, theme, toggleTheme, footer, content:templates[page]||home };
     },
-    template: `<div><div v-html="header"></div><div v-html="content"></div><div v-html="footer"></div></div>`
+    template: `<div>
+      <header class="site-header"><div class="nav-wrap">
+        <a class="wordmark" href="index.html" aria-label="PixFox — главная">PIXFOX<span>.</span></a>
+        <nav class="nav-links" :class="{open:menuOpen}" id="primary-nav" aria-label="Основная навигация">
+          <a v-for="item in nav" :key="item.id" :href="item.href" :class="{active:page===item.id}" :aria-current="page===item.id?'page':null">{{item.label}}</a>
+        </nav>
+        <button class="theme-toggle" type="button" @click="toggleTheme" :aria-label="theme==='dark'?'Включить светлую тему':'Включить тёмную тему'">{{theme==='dark'?'☀':'☾'}}</button>
+        <button class="menu-toggle" type="button" @click="menuOpen=!menuOpen" :aria-expanded="menuOpen" aria-controls="primary-nav" aria-label="Открыть меню">☰</button>
+      </div></header>
+      <div v-html="content"></div>
+      <div v-html="footer"></div>
+    </div>`
   };
   createApp(app).mount("#app");
-  const themeButton = document.getElementById("theme-toggle");
-  if (themeButton) themeButton.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("pixfox-theme", next);
-    themeButton.textContent = next === "dark" ? "☀" : "☾";
-  });
-  const menuButton = document.getElementById("menu-toggle");
-  const navElement = document.getElementById("primary-nav");
-  if (menuButton && navElement) menuButton.addEventListener("click", () => {
-    const open = navElement.classList.toggle("open");
-    menuButton.setAttribute("aria-expanded", String(open));
-  });
   const checks = [...document.querySelectorAll("[data-quest]")];
   if (checks.length) {
     let saved = [];
