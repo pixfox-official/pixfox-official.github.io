@@ -42,17 +42,15 @@
       const header = `
         <header class="site-header"><div class="nav-wrap">
           <a class="wordmark" href="index.html" aria-label="PixFox — главная">PIXFOX<span>.</span></a>
-          <nav class="nav-links" :class="{open:menuOpen}" aria-label="Основная навигация">
-            <a v-for="item in nav" :key="item.id" :href="item.href" :class="{active:page===item.id}" :aria-current="page===item.id?'page':null">{{ item.label }}</a>
-          </nav>
-          <button class="theme-toggle" type="button" @click="toggleTheme" :aria-label="theme==='dark'?'Включить светлую тему':'Включить тёмную тему'">{{ theme==='dark'?'☀':'☾' }}</button>
-          <button class="menu-toggle" type="button" @click="menuOpen=!menuOpen" :aria-expanded="menuOpen" aria-label="Открыть меню">☰</button>
+          <nav class="nav-links" id="primary-nav" aria-label="Основная навигация">${nav.map(item => `<a href="${item.href}" class="${page===item.id?'active':''}" ${page===item.id?'aria-current="page"':''}>${item.label}</a>`).join("")}</nav>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему">☀</button>
+          <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Открыть меню">☰</button>
         </div></header>`;
       const footer = `
         <footer class="site-footer"><div class="footer-center">
           <a class="wordmark" href="index.html">PIXFOX<span>.</span></a>
           <span>Учусь, пробую и создаю шаг за шагом.</span>
-          <span>© {{ new Date().getFullYear() }} PixFox</span>
+          <span>© ${new Date().getFullYear()} PixFox</span>
         </div></footer>
         <p class="footer-note">🤖 Этот сайт создан с помощью ИИ. Я учусь веб-разработке вместе с ИИ: разбираюсь в коде и постепенно стараюсь делать всё больше самостоятельно.</p>`;
       const home = `
@@ -80,7 +78,15 @@
         </main>`;
       const learning = `
         <main id="main" class="container"><section class="page-hero"><p class="eyebrow">МОЙ ПУТЬ ОБУЧЕНИЯ</p><h1>Шаг за шагом, <span class="accent">без спешки.</span></h1><p class="lead">Это список направлений и целей, а не обещание выполнить всё сразу. Главный фокус — анимация, а программирование изучаю постепенно.</p></section>
-          <section class="content-section"><div class="panel"><div class="section-head"><div><h2>Мои учебные квесты</h2><p class="muted">Отмечай пункты по мере продвижения. Отметки сохраняются в этом браузере.</p></div><strong>{{completed}} / {{quests.length}}</strong></div><div class="progress-track" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" :style="{width:progress+'%'}"></div></div><p class="muted">{{progress}}% отмечено — свой темп важнее скорости.</p><div class="quest-list"><label class="quest" v-for="(quest,i) in quests" :key="i" :class="{done:quest.done}"><input type="checkbox" v-model="quest.done" @change="saveQuests"><span>{{quest.text}}</span></label></div></div>
+          <section class="content-section"><div class="panel"><div class="section-head"><div><h2>Мои учебные квесты</h2><p class="muted">Отмечай пункты по мере продвижения. Отметки сохраняются в этом браузере.</p></div><strong id="quest-count">0 / 7</strong></div><div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="quest-progress"><div class="progress-fill" id="quest-progress-fill" style="width:0%"></div></div><p class="muted" id="quest-progress-label">0% отмечено — свой темп важнее скорости.</p><div class="quest-list">
+            <label class="quest"><input type="checkbox" data-quest="0"><span>Создать весёлый Stickman-сериал.</span></label>
+            <label class="quest"><input type="checkbox" data-quest="1"><span>Оживить своего оранжевого стикмена.</span></label>
+            <label class="quest"><input type="checkbox" data-quest="2"><span>Улучшать навыки пиксель-арта.</span></label>
+            <label class="quest"><input type="checkbox" data-quest="3"><span>Изучать основы программирования на Haxe.</span></label>
+            <label class="quest"><input type="checkbox" data-quest="4"><span>Продолжать исследовать Linux и open-source.</span></label>
+            <label class="quest"><input type="checkbox" data-quest="5"><span>Создавать и публиковать собственные проекты.</span></label>
+            <label class="quest"><input type="checkbox" data-quest="6"><span>Перейти к изучению C++ после хорошей основы в программировании.</span></label>
+          </div></div>
             <div class="split" style="margin-top:22px"><article class="panel"><h3>Сейчас</h3><p class="muted">Haxe — мой первый язык для знакомства с программированием. Параллельно я развиваюсь в анимации, пиксель-арте и Linux.</p></article><article class="panel"><h3>Позже</h3><p class="muted">После хорошей основы хочу изучить C++ глубже. В перспективе мне интересно создавать собственные инструменты и 2D-движок.</p></article></div>
           </section>
         </main>`;
@@ -101,9 +107,43 @@
           <section class="content-section"><div class="panel"><div class="card-icon">✉️</div><h2>Электронная почта</h2><p class="muted">Для сообщений и предложений:</p><p><a class="button" href="mailto:pixfox.official@proton.me">pixfox.official@proton.me ↗</a></p><p class="muted">Также можно найти меня на GitHub.</p><a class="button secondary" href="https://github.com/pixfox-official" target="_blank" rel="noopener noreferrer">Открыть GitHub ↗</a></div></section>
         </main>`;
       const templates = {home,about,learning,projects,toolbox,contact};
-      return { page, nav, menuOpen, theme, quests, completed, progress, toggleTheme, header, footer, content:templates[page]||home };
+      return { header, footer, content:templates[page]||home };
     },
-    template: `<div>${""}<component :is="'div'" v-html="header"></component><div v-html="content"></div><component :is="'div'" v-html="footer"></component></div>`
+    template: `<div><div v-html="header"></div><div v-html="content"></div><div v-html="footer"></div></div>`
   };
   createApp(app).mount("#app");
+  const themeButton = document.getElementById("theme-toggle");
+  if (themeButton) themeButton.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("pixfox-theme", next);
+    themeButton.textContent = next === "dark" ? "☀" : "☾";
+  });
+  const menuButton = document.getElementById("menu-toggle");
+  const navElement = document.getElementById("primary-nav");
+  if (menuButton && navElement) menuButton.addEventListener("click", () => {
+    const open = navElement.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", String(open));
+  });
+  const checks = [...document.querySelectorAll("[data-quest]")];
+  if (checks.length) {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem("pixfox-quests") || "[]"); } catch (_) {}
+    checks.forEach((box, i) => {
+      box.checked = Boolean(saved[i]);
+      box.closest(".quest").classList.toggle("done", box.checked);
+      box.addEventListener("change", () => {
+        const values = checks.map(item => item.checked);
+        localStorage.setItem("pixfox-quests", JSON.stringify(values));
+        box.closest(".quest").classList.toggle("done", box.checked);
+        const count = values.filter(Boolean).length;
+        const percent = Math.round(count / checks.length * 100);
+        document.getElementById("quest-count").textContent = count + " / " + checks.length;
+        document.getElementById("quest-progress").setAttribute("aria-valuenow", String(percent));
+        document.getElementById("quest-progress-fill").style.width = percent + "%";
+        document.getElementById("quest-progress-label").textContent = percent + "% отмечено — свой темп важнее скорости.";
+      });
+    });
+    checks[0]?.dispatchEvent(new Event("change"));
+  }
 })();
