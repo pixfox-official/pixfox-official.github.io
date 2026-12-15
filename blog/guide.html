@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico"><title>Как вести блог — PixFox</title>
+<style>
+:root{--bg:#faf7f2;--panel:#fff;--ink:#2a2138;--muted:#6f6480;--fox:#f0752a;--border:#e7ddcc}[data-theme=dark]{--bg:#17121f;--panel:#241c38;--ink:#f2ecff;--muted:#a89cc8;--border:#332a52}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}.wrap{max-width:850px;margin:auto;padding:34px 22px 80px}a{color:var(--fox)}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15}.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;margin:18px 0}pre{overflow:auto;background:var(--bg);padding:16px;border-radius:10px;font-size:.9rem}code{font-family:ui-monospace,monospace}button{background:var(--panel);color:var(--ink);border:1px solid var(--border);padding:8px 12px;border-radius:9px;cursor:pointer}
+</style></head><body><main class="wrap"><a href="/blog/">← Назад в блог</a><p style="color:var(--fox);font-family:monospace;margin-top:30px">// руководство автора</p><h1>Как создать запись в блоге</h1>
+<p>Никакой формы на сайте нет. Ты создаёшь обычный файл Markdown в GitHub, а блог сам находит его и показывает публикацию.</p>
+<section class="panel"><h2>1. Создай файл</h2><p>Открой репозиторий PixFox и папку <code>blog/</code>. Создай там файл, например <code>my-first-post.md</code>. Не меняй <code>index.html</code> — это сама страница блога.</p><p>После сохранения файла GitHub Pages обновит сайт. Иногда нужно подождать минуту-другую.</p></section>
+<section class="panel"><h2>2. Шаблон записи</h2><p>Скопируй это в начало файла и замени текст:</p><pre><code>---
+title: Моя первая запись
+date: 2026-12-15
+description: Короткое описание публикации
+---
+
+# Привет!
+
+Это моя первая запись в блоге PixFox.
+
+Здесь можно писать **жирным**, *курсивом*,
+добавлять списки и ссылки.
+
+- Первый пункт
+- Второй пункт</code></pre></section>
+<section class="panel"><h2>3. Добавь видео</h2><p>Для собственного видео загрузи файл, например <code>my-video.mp4</code>, в папку <code>blog/</code> и вставь в Markdown:</p><pre><code>&lt;video controls playsinline width="100%"&gt;
+  &lt;source src="my-video.mp4" type="video/mp4"&gt;
+  Твой браузер не поддерживает видео.
+&lt;/video&gt;</code></pre><p>Для YouTube можно вставить плеер (замени VIDEO_ID на ID ролика):</p><pre><code>&lt;iframe
+  src="https://www.youtube-nocookie.com/embed/VIDEO_ID"
+  title="Видео PixFox"
+  allowfullscreen&gt;
+&lt;/iframe&gt;</code></pre><p>Большие видео лучше размещать на видеохостинге, а в блоге встраивать плеер: файлы сайта на GitHub не предназначены для хранения больших видео.</p></section>
+<section class="panel"><h2>4. GIF и анимации</h2><p>GIF можно загрузить рядом с Markdown-файлом и вставить так:</p><pre><code>![Моя анимация](my-animation.gif)</code></pre><p>Для короткой CSS-анимации можно вставить HTML прямо в Markdown:</p><pre><code>&lt;div class="fox-bounce"&gt;🦊&lt;/div&gt;
+&lt;style&gt;
+.fox-bounce {
+  display: inline-block;
+  font-size: 56px;
+  animation: bounce 1s ease-in-out infinite alternate;
+}
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-24px); }
+}
+&lt;/style&gt;</code></pre><p>Также можно вставлять изображения, GIF, аудио и HTML-видео. Не вставляй неизвестные скрипты с чужих сайтов.</p></section>
+<section class="panel"><h2>5. Как публикация появляется на сайте?</h2><ol><li>Создаёшь <code>.md</code> файл внутри <code>blog/</code>.</li><li>Сохраняешь его в GitHub (commit).</li><li>Блог автоматически находит Markdown-файл через публичный GitHub API.</li><li>Открываешь <a href="/blog/">страницу блога</a> и обновляешь её.</li></ol><p>Важно: для автоматического списка репозиторий должен быть публичным, а браузеру нужен интернет. Внешний Markdown-парсер загружается с jsDelivr.</p></section>
+</main></body></html>
