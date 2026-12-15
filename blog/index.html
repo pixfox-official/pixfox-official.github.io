@@ -55,12 +55,13 @@ async function renderMarkdown(source){
  }catch(error){ /* CDN unavailable: use the lightweight fallback below. */ }
  const esc=s=>escapeHtml(s);
  const inline=s=>esc(s)
-  .replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g,'<img alt="$1" src="$2">')
-  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/!\[([^\]]*)\]\(([^\s)]+)\)/g,'<img alt="$1" src="$2" loading="lazy">')
+  .replace(/\[([^\]]+)\]\(([^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
   .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
   .replace(/\*([^*]+)\*/g,'<em>$1</em>');
  return source.split(/\n{2,}/).map(block=>{
   const x=block.trim();if(!x)return "";
+  if(/^<(video|iframe|audio|figure|div|style)\b/i.test(x))return x;
   if(/^#{1,6}\s/.test(x)){const m=x.match(/^(#{1,6})\s+([\s\S]*)$/);return '<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>'}
   if(/^[-*]\s/m.test(x))return '<ul>'+x.split('\n').map(v=>v.replace(/^[-*]\s+/,'')).map(v=>'<li>'+inline(v)+'</li>').join('')+'</ul>';
   if(/^>\s?/m.test(x))return '<blockquote>'+inline(x.replace(/^>\s?/gm,'').replace(/\n/g,' '))+'</blockquote>';
