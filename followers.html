@@ -21,15 +21,35 @@ h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.1;letter-spacing:-.04em;marg
 .count-copy{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
 .summary strong{font:850 clamp(2rem,5vw,2.55rem)/1 ui-monospace,monospace;letter-spacing:-.06em;color:var(--ink);font-variant-numeric:tabular-nums}
 .summary span{font-size:.88rem;color:var(--muted);font-weight:650;letter-spacing:.02em}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px;min-height:190px;align-content:start}
-.user{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 12px;background:var(--panel);border:1px solid var(--border);border-radius:18px;text-decoration:none;color:var(--ink);transition:transform .25s,border-color .25s,box-shadow .25s;animation:appear .5s both,avatar-float 5.8s ease-in-out infinite;will-change:transform}
-.user:hover,.user:focus-visible{transform:translateY(-6px) rotate(-1deg) scale(1.025);border-color:var(--fox);box-shadow:var(--shadow)}
-.avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--border);transition:transform .3s}
-.user:hover .avatar{transform:scale(1.08) rotate(5deg)}
-.login{font-weight:700;overflow-wrap:anywhere;text-align:center}.status{color:var(--muted);margin:24px 0}.loader{grid-column:1/-1;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);text-align:center}.spinner{width:42px;height:42px;border:4px solid var(--border);border-top-color:var(--fox);border-right-color:var(--accent);border-radius:50%;animation:spin .85s linear infinite}.loader p{font-size:.92rem}.load-error{color:var(--muted);text-align:center}@keyframes spin{to{transform:rotate(360deg)}}.load-more{display:block;margin:26px auto 0;border:0;background:var(--fox);color:white;padding:12px 22px;border-radius:12px;font:700 1rem inherit;cursor:pointer}.load-more:disabled{opacity:.55;cursor:wait}
+.directory-tools{display:flex;align-items:center;gap:12px;margin:0 0 20px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1 1 260px;min-width:0}
+.search-wrap svg{position:absolute;left:16px;top:50%;width:19px;height:19px;transform:translateY(-50%);stroke:var(--muted);pointer-events:none}
+.search-input,.sort-select{height:50px;border:1px solid var(--border);border-radius:15px;background:var(--panel);color:var(--ink);font:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+.search-input{width:100%;padding:0 16px 0 46px}.sort-select{padding:0 38px 0 15px;cursor:pointer}
+.search-input:focus,.sort-select:focus{border-color:var(--fox);box-shadow:0 0 0 4px rgba(240,117,42,.12)}
+.results-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;color:var(--muted);font-size:.86rem}.results-label strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;min-height:180px;align-content:start}
+.user{position:relative;display:flex;align-items:center;gap:15px;min-width:0;padding:17px;background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--panel) 88%,var(--fox) 12%));border:1px solid var(--border);border-radius:19px;text-decoration:none;color:var(--ink);transition:transform .22s,border-color .22s,box-shadow .22s;animation:appear .38s both}
+.user:hover,.user:focus-visible{transform:translateY(-3px);border-color:rgba(240,117,42,.65);box-shadow:0 14px 30px rgba(42,33,56,.10);outline:none}
+.avatar-shell{flex:0 0 58px;width:58px;height:58px;padding:3px;border-radius:18px;background:linear-gradient(145deg,#ffb36c,#f0752a 55%,#8a70e8);box-shadow:0 5px 14px rgba(240,117,42,.16)}
+.avatar{display:block;width:100%;height:100%;border-radius:15px;object-fit:cover;background:var(--bg)}
+.user-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}.login{font-size:.98rem;font-weight:760;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.015em}.user-subtitle{font-size:.79rem;color:var(--muted)}
+.user-arrow{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:var(--bg);color:var(--muted);font-size:1.1rem;transition:transform .2s,color .2s}.user:hover .user-arrow{transform:translate(2px,-2px);color:var(--fox)}
+.status{color:var(--muted);margin:22px 0;text-align:center;font-size:.9rem}
+.loader{grid-column:1/-1;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);text-align:center}
+.spinner{width:38px;height:38px;border:3px solid var(--border);border-top-color:var(--fox);border-right-color:var(--accent);border-radius:50%;animation:spin .85s linear infinite}
+.loader p{font-size:.92rem}.load-error{color:var(--muted);text-align:center}
+.empty-state{grid-column:1/-1;padding:34px 20px;border:1px dashed var(--border);border-radius:18px;text-align:center;color:var(--muted);background:var(--panel)}
+.load-more{display:block;margin:26px auto 0;border:1px solid rgba(240,117,42,.25);background:linear-gradient(135deg,#ff9a3d,#f0752a);color:white;padding:12px 24px;border-radius:13px;font:750 1rem inherit;cursor:pointer;box-shadow:0 7px 18px rgba(240,117,42,.18);transition:transform .2s,box-shadow .2s}
+.load-more:hover{transform:translateY(-2px);box-shadow:0 11px 24px rgba(240,117,42,.24)}.load-more:disabled{opacity:.55;cursor:wait}
+.offline-state{grid-column:1/-1;display:grid;grid-template-columns:minmax(180px,.8fr) 1.2fr;align-items:center;gap:20px;min-height:300px;padding:24px 30px;border:1px solid var(--border);border-radius:24px;background:radial-gradient(circle at 20% 45%,rgba(240,117,42,.13),transparent 42%),radial-gradient(circle at 85% 20%,rgba(124,92,255,.12),transparent 38%),var(--panel);overflow:hidden}
+.offline-art{width:100%;max-width:245px;margin:auto;filter:drop-shadow(0 18px 16px rgba(42,33,56,.18))}
+.offline-copy h2{font-size:1.45rem;letter-spacing:-.03em;margin:0 0 8px}.offline-copy p{color:var(--muted);font-size:.93rem;margin:0 0 17px}
+.retry-btn{border:0;border-radius:12px;padding:10px 17px;background:linear-gradient(135deg,#ff9a3d,#f0752a);color:white;font:750 .9rem inherit;cursor:pointer}
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes appear{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}@keyframes avatar-float{0%,100%{translate:0 2px;rotate:-1deg}50%{translate:0 -7px;rotate:1deg}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-@media(max-width:520px){.nav{padding:10px 12px}.wrap{padding:36px 14px 70px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.nav{padding:10px 12px}.wrap{padding:36px 14px 70px}.directory-tools{gap:9px}.sort-select{flex:1}.offline-state{grid-template-columns:1fr;text-align:center;padding:22px 18px;gap:8px}.offline-art{max-width:185px}.offline-copy h2{font-size:1.25rem}}
 </style></head>
 <body>
 <div class="ambient" id="ambient" aria-hidden="true"></div>
@@ -38,20 +58,42 @@ h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.1;letter-spacing:-.04em;marg
 <div class="eyebrow">// PixFox community</div><h1 data-i18n="title">Подписчики GitHub</h1>
 <p class="intro" data-i18n="intro">Люди, которые следят за PixFox на GitHub. Нажми на аватар, чтобы открыть профиль.</p>
 <div class="summary" aria-live="polite"><span class="count-icon" aria-hidden="true">👥</span><div class="count-copy"><strong id="count">—</strong><span data-i18n="followers">подписчиков</span></div></div>
+<div class="directory-tools">
+<label class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input class="search-input" id="search" type="search" data-i18n-placeholder="search" placeholder="Найти подписчика…" autocomplete="off"></label>
+<select class="sort-select" id="sort" aria-label="Sort followers"><option value="recent" data-i18n="sortRecent">Сначала новые</option><option value="az" data-i18n="sortAZ">По имени: А—Я</option></select>
+</div>
+<div class="results-label"><span data-i18n="directoryLabel">Сообщество</span><strong id="shown-count">—</strong></div>
 <div class="grid" id="followers"><div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><p data-i18n="loading">Загружаю подписчиков…</p></div></div>
 <p class="status" id="status" aria-live="polite"></p>
 <button class="load-more" id="more" type="button" hidden data-i18n="more">Загрузить ещё</button>
 </main>
 <script>
-const words={ru:{home:"На главную",title:"Подписчики GitHub",intro:"Люди, которые следят за PixFox на GitHub. Нажми на аватар, чтобы открыть профиль.",followers:"подписчиков",loading:"Загружаю подписчиков…",more:"Загрузить ещё",end:"Это все подписчики, которых удалось загрузить.",error:"Не удалось загрузить подписчиков. Попробуй обновить страницу."},en:{home:"Home",title:"GitHub Followers",intro:"People following PixFox on GitHub. Select an avatar to open their profile.",followers:"followers",loading:"Loading followers…",more:"Load more",end:"You've reached the end of the loaded followers.",error:"Could not load followers. Please refresh the page."}};
+const words={ru:{home:"На главную",title:"Подписчики GitHub",intro:"Люди, которые следят за PixFox на GitHub. Открывай профили и знакомься с сообществом.",followers:"подписчиков",loading:"Загружаю подписчиков…",more:"Загрузить ещё",end:"Ты просмотрел всех загруженных подписчиков.",error:"Не удалось загрузить подписчиков. Попробуй обновить страницу.",search:"Найти подписчика…",sortRecent:"Сначала новые",sortAZ:"По имени: А—Я",directoryLabel:"Сообщество",profile:"Открыть профиль",noResults:"По этому запросу никого не найдено.",offlineTitle:"Кажется, связь потерялась",offlineText:"Не получается связаться с GitHub. Проверь подключение к интернету и попробуй ещё раз.",retry:"Попробовать снова"},en:{home:"Home",title:"GitHub Followers",intro:"People following PixFox on GitHub. Explore their profiles and meet the community.",followers:"followers",loading:"Loading followers…",more:"Load more",end:"You've viewed all loaded followers.",error:"Could not load followers. Please refresh the page.",search:"Find a follower…",sortRecent:"Newest first",sortAZ:"Name: A—Z",directoryLabel:"Community",profile:"Open profile",noResults:"No followers match your search.",offlineTitle:"Looks like we lost connection",offlineText:"We couldn't reach GitHub. Check your internet connection and try again.",retry:"Try again"}}
 let lang="ru",page=1,loading=false,done=false;
-const grid=document.getElementById("followers"),more=document.getElementById("more"),status=document.getElementById("status");
-function setLang(next){lang=next;document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=words[lang][el.dataset.i18n]);document.getElementById("lang").textContent=lang==="ru"?"EN":"RU"}
+const grid=document.getElementById("followers"),more=document.getElementById("more"),status=document.getElementById("status"),searchInput=document.getElementById("search"),sortSelect=document.getElementById("sort"),shownCount=document.getElementById("shown-count");
+let allUsers=[];
+function setLang(next){lang=next;document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=words[lang][el.dataset.i18n]);document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=words[lang][el.dataset.i18nPlaceholder]);document.getElementById("lang").textContent=lang==="ru"?"EN":"RU";if(allUsers.length)renderUsers();}
 document.getElementById("lang").onclick=()=>setLang(lang==="ru"?"en":"ru");
 document.getElementById("theme").onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme!=="dark";d.dataset.theme=dark?"dark":"light";document.getElementById("theme").textContent=dark?"🌙":"☀️";try{localStorage.setItem("pixfox-theme",d.dataset.theme)}catch(e){}};
 try{if(localStorage.getItem("pixfox-theme")==="dark"){document.documentElement.dataset.theme="dark";document.getElementById("theme").textContent="🌙"}}catch(e){}
 const CACHE_KEY="pixfox-followers-cache-v1";
-function renderUsers(users){grid.innerHTML=users.map((u,i)=>'<a class="user" style="animation-delay:'+Math.min(i,12)*35+'ms" href="'+u.html_url+'" target="_blank" rel="noopener" title="@'+u.login+'"><img class="avatar" src="'+u.avatar_url+'" alt="@'+u.login+'" loading="lazy"><span class="login">@'+u.login+'</span></a>').join("");}
+function renderUsers(users){
+ if(Array.isArray(users))allUsers=users.slice();
+ const query=(searchInput.value||"").trim().toLowerCase();
+ let visible=allUsers.filter(u=>String(u.login||"").toLowerCase().includes(query));
+ if(sortSelect.value==="az")visible.sort((a,b)=>String(a.login).localeCompare(String(b.login)));
+ shownCount.textContent=visible.length+" / "+allUsers.length;
+ if(!visible.length){grid.innerHTML='<div class="empty-state">'+words[lang].noResults+'</div>';return;}
+ grid.innerHTML=visible.map((u,i)=>'<a class="user" style="animation-delay:'+Math.min(i,12)*24+'ms" href="'+u.html_url+'" target="_blank" rel="noopener" title="@'+u.login+'"><span class="avatar-shell"><img class="avatar" src="'+u.avatar_url+'" alt="" loading="lazy"></span><span class="user-copy"><span class="login">@'+u.login+'</span><span class="user-subtitle">'+words[lang].profile+'</span></span><span class="user-arrow" aria-hidden="true">↗</span></a>').join("");
+}
+searchInput.addEventListener("input",()=>renderUsers());
+sortSelect.addEventListener("change",()=>renderUsers());
+function renderOffline(){
+ const art = '<svg class="offline-art" viewBox="0 0 320 300" role="img" aria-label="Cute orange fox mascot holding a disconnected cable"><defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc27b"/><stop offset=".42" stop-color="#ff913b"/><stop offset="1" stop-color="#c94e18"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff4df"/><stop offset="1" stop-color="#e9c9a4"/></linearGradient><linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b88f5"/><stop offset="1" stop-color="#5140a5"/></linearGradient><filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="7"/></filter></defs><ellipse cx="160" cy="275" rx="91" ry="15" fill="#30243a" opacity=".16" filter="url(#shadow)"/><path d="M94 117 65 27Q63 15 76 22l72 52 29-1 69-51q14-9 13 7l-19 92Z" fill="#b94c20" stroke="#963b1b" stroke-width="3"/><path d="m83 89-9-47 47 34Z M235 88l12-47-47 34Z" fill="#f6c0a0"/><path d="M93 107Q94 65 160 62q66 3 67 45l13 68q-1 72-80 83-79-11-80-83Z" fill="url(#fur)" stroke="#b84c20" stroke-width="3"/><path d="M98 145Q112 105 160 105t62 40q-9 59-62 66-53-7-62-66Z" fill="url(#cream)"/><ellipse cx="130" cy="142" rx="9" ry="13" fill="#33263b"/><ellipse cx="190" cy="142" rx="9" ry="13" fill="#33263b"/><circle cx="127" cy="137" r="3" fill="#fff"/><circle cx="187" cy="137" r="3" fill="#fff"/><path d="m150 164 10-7 10 7-10 9Z" fill="#553448"/><path d="M160 173q-9 13-20 5m20-5q9 13 20 5" fill="none" stroke="#68404a" stroke-width="3" stroke-linecap="round"/><path d="M116 204q44 19 88 0l26 60q-70 36-140 0Z" fill="url(#shirt)" stroke="#40347f" stroke-width="3"/><path d="M94 202q-27 21-33 44l22 12 31-34m111-22q27 21 33 44l-22 12-31-34" fill="none" stroke="url(#fur)" stroke-width="22" stroke-linecap="round"/><path d="M49 246c-27-9-27-36-8-48 15-9 31 2 29 18-2 12-14 14-20 7" fill="none" stroke="#6d58c7" stroke-width="7" stroke-linecap="round"/><path d="M48 203q-9-10-17-1l-8 10 17 11" fill="none" stroke="#6d58c7" stroke-width="6" stroke-linecap="round"/><path d="M44 211l-12-3m11 10-12 4" stroke="#d8ceff" stroke-width="3" stroke-linecap="round"/><path d="M256 238q25-12 20-34" fill="none" stroke="#6d58c7" stroke-width="7" stroke-linecap="round"/><rect x="267" y="188" width="24" height="22" rx="5" fill="#8d78ed" stroke="#5140a5" stroke-width="3" transform="rotate(12 279 199)"/><path d="M274 190v9m9-8v9" stroke="#eeeaff" stroke-width="3" stroke-linecap="round"/><path d="M99 93q18-25 43-26" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="12" stroke-linecap="round"/><path d="M225 89q18 28 13 51" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="8" stroke-linecap="round"/></svg>';
+ grid.innerHTML='<section class="offline-state">'+art+'<div class="offline-copy"><h2>'+words[lang].offlineTitle+'</h2><p>'+words[lang].offlineText+'</p><button class="retry-btn" id="retry">'+words[lang].retry+'</button></div></section>';
+ document.getElementById("retry").onclick=()=>{page=1;done=false;allUsers=[];loadFollowers();};
+}
+function renderError(message,offline){if(offline){renderOffline();return;}grid.innerHTML='<div class="empty-state">'+message+'</div>';}
 function getCached(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null")}catch(e){return null}}
 function saveCached(profile,users){try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:Date.now(),followers:profile.followers,users}))}catch(e){}}
 async function loadFollowers(){
@@ -84,11 +126,11 @@ async function loadFollowers(){
    const profile=await profileResponse.json(),users=await listResponse.json();
    document.getElementById("count").textContent=Number(profile.followers||0).toLocaleString();
    if(!Array.isArray(users)||users.length===0){
-     done=true;if(page===1)grid.innerHTML="";
+     done=true;if(page===1)grid.innerHTML="<div class=\"empty-state\">"+(lang==="ru"?"Пока здесь никого нет.":"No followers yet.")+"</div>";
      status.textContent=page===1?(lang==="ru"?"Пока здесь никого нет.":"No followers yet."):words[lang].end;
      more.hidden=true;return;
    }
-   renderUsers(users);if(page===1)saveCached(profile,users);
+   if(page===1)allUsers=users.slice();else allUsers=allUsers.concat(users);renderUsers();if(page===1)saveCached(profile,users);
    page++;more.hidden=users.length<100;if(users.length<100)done=true;
    if(done)status.textContent=words[lang].end;
  }catch(e){
@@ -99,8 +141,8 @@ async function loadFollowers(){
    const message=limited
      ?(lang==="ru"?"GitHub временно ограничил количество запросов к API.":"GitHub has temporarily rate-limited API requests.")+extra
      :(lang==="ru"?"Не удалось связаться с GitHub API. Проверь интернет и попробуй позже.":"Could not reach the GitHub API. Check your connection and try again later.");
-   if(!cached||page!==1)grid.innerHTML='<div class="loader"><p class="load-error">'+message+'</p></div>';
-   status.textContent=cached?(lang==="ru"?"Показаны ранее сохранённые подписчики.":"Showing previously cached followers."):message;
+   if(!cached||page!==1){const offline=!(limited||String(e.message||"").startsWith("HTTP_"));renderError(message,offline);}
+   status.textContent=cached?(lang==="ru"?"Показаны ранее сохранённые подписчики.":"Showing previously cached followers."):(!limited&&String(e.message||"").startsWith("HTTP_")?message:"");
    more.hidden=!cached;
  }finally{loading=false;more.disabled=false}
 }
