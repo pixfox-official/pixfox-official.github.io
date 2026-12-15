@@ -286,6 +286,9 @@
   .orbit-avatar{position:absolute;left:var(--x);top:var(--y);width:clamp(48px,6vw,68px);height:clamp(48px,6vw,68px);display:block;border-radius:50%;padding:3px;background:linear-gradient(145deg,#ffb36c,#f0752a 55%,#8a70e8);box-shadow:0 8px 22px rgba(42,33,56,.17),0 0 0 1px var(--panel-border);animation:follower-orbit var(--duration,6s) ease-in-out infinite;animation-delay:var(--delay,0s);transition:box-shadow .25s,scale .25s;z-index:1}
   .orbit-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;border:2px solid var(--panel)}
   .orbit-avatar:hover,.orbit-avatar:focus-visible{z-index:4;scale:1.12;box-shadow:0 0 0 3px var(--fox),0 14px 28px rgba(240,117,42,.25);outline:none}
+  .orbit-avatar.orbit-decoration{border:0;color:#fff;font-size:1.55rem;font-weight:800;cursor:pointer;display:grid;place-items:center;text-shadow:0 2px 5px rgba(42,33,56,.22)}
+  .orbit-avatar.is-saluting{animation:follower-salute .72s cubic-bezier(.2,.8,.25,1) both;z-index:5}
+  @keyframes follower-salute{0%{transform:translateY(0) rotate(0) scale(1)}22%{transform:translateY(-17px) rotate(-16deg) scale(1.16)}48%{transform:translateY(-9px) rotate(17deg) scale(1.12)}72%{transform:translateY(-13px) rotate(-10deg) scale(1.08)}100%{transform:translateY(0) rotate(0) scale(1)}}
   @keyframes follower-orbit{0%,100%{translate:0 2px;rotate:-5deg}25%{translate:3px -8px;rotate:2deg}50%{translate:0 -15px;rotate:5deg}75%{translate:-3px -6px;rotate:-1deg}}
   .community-loader{width:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;color:var(--muted);font-size:.88rem}
   .community-spinner{width:30px;height:30px;border:3px solid var(--panel-border);border-top-color:var(--fox);border-right-color:var(--accent);border-radius:50%;animation:community-spin .8s linear infinite}
@@ -1049,17 +1052,29 @@
       if(!profileResponse.ok||!followersResponse.ok)throw new Error("HTTP_"+(!profileResponse.ok?profileResponse.status:followersResponse.status));
       const profile=await profileResponse.json(),followers=await followersResponse.json();
       count.textContent=Number(profile.followers||0).toLocaleString();
-      if(!Array.isArray(followers)||!followers.length){orbit.innerHTML='<div class="community-loader">'+communityText("empty")+'</div>';return}
       const slots=[["8%","18%"],["27%","62%"],["68%","14%"],["84%","61%"],["47%","5%"]];
-      const pool=followers.slice();
+      const pool=Array.isArray(followers)?followers.slice():[];
       for(let n=pool.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[pool[n],pool[j]]=[pool[j],pool[n]]}
       orbit.innerHTML="";
-      pool.slice(0,5).forEach((user,i)=>{
+      const visibleUsers=pool.slice(0,5);
+      visibleUsers.forEach((user,i)=>{
         const a=document.createElement("a"),img=document.createElement("img"),username=String(user.login||"");
         a.className="orbit-avatar";a.style.setProperty("--x",slots[i][0]);a.style.setProperty("--y",slots[i][1]);a.style.setProperty("--duration",(5.2+i*.55)+"s");a.style.setProperty("--delay",(-i*.8)+"s");
         a.href=user.html_url;a.target="_blank";a.rel="noopener";a.title="@"+username;a.setAttribute("aria-label","@"+username+" — "+communityText("profile"));
+        a.addEventListener("click",()=>{a.classList.remove("is-saluting");void a.offsetWidth;a.classList.add("is-saluting");setTimeout(()=>a.classList.remove("is-saluting"),760)});
         img.src=user.avatar_url;img.alt="@"+username;img.loading="lazy";a.appendChild(img);orbit.appendChild(a);
       });
+      const decorations=["🦊","✦","★","◆","✧"];
+      for(let i=visibleUsers.length;i<5;i++){
+        const bubble=document.createElement("button");
+        bubble.type="button";bubble.className="orbit-avatar orbit-decoration";
+        bubble.textContent=decorations[i%decorations.length];
+        bubble.style.setProperty("--x",slots[i][0]);bubble.style.setProperty("--y",slots[i][1]);
+        bubble.style.setProperty("--duration",(5.2+i*.55)+"s");bubble.style.setProperty("--delay",(-i*.8)+"s");
+        bubble.setAttribute("aria-label","Декоративный шарик PixFox");
+        bubble.addEventListener("click",()=>{bubble.classList.remove("is-saluting");void bubble.offsetWidth;bubble.classList.add("is-saluting");setTimeout(()=>bubble.classList.remove("is-saluting"),760)});
+        orbit.appendChild(bubble);
+      }
     }catch(error){
       count.textContent="—";
       if(error.name==="AbortError"||error instanceof TypeError)renderCommunityOffline(orbit);
