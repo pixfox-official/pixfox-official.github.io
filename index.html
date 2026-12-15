@@ -961,7 +961,7 @@
         const meta=parseLatestMeta(await response.text());
         return {...meta,filename:file.name};
       }));
-      latestPost=loaded.filter(Boolean).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0]||null;
+      latestPost=loaded.filter(post=>post&&!((post.hidden||"").toLowerCase()==="true")).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0]||null;
       latestPostEn=null;
       if(latestPost){
         const enResponse=await fetch(BLOG_RAW+"en/"+encodeURIComponent(latestPost.filename));
