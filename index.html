@@ -508,10 +508,10 @@
     <section id="latest-blog">
       <div class="eyebrow" data-i18n="blog.eyebrow">// из блога</div>
       <h2><span class="tick">▸</span><span data-i18n="blog.heading">Последняя запись</span></h2>
-      <div id="latest-post-card" class="latest-post-card">
+      <a id="latest-post-card" class="latest-post-card" href="/blog/">
         <div class="latest-cover latest-placeholder">🦊</div>
         <div class="latest-copy"><p class="latest-date" data-i18n="blog.loading">Загружаю последнюю запись…</p></div>
-      </div>
+      </a>
       <a class="latest-more" href="/blog/" data-i18n="blog.more">Все записи в блоге →</a>
     </section>
   </div>
@@ -916,7 +916,7 @@
   // ---------- latest blog post ----------
   const BLOG_API = "https://api.github.com/repos/pixfox-official/pixfox-official.github.io/contents/blog";
   const BLOG_RAW = "https://raw.githubusercontent.com/pixfox-official/pixfox-official.github.io/main/blog/";
-  let latestPost = null;
+  let latestPost = null, latestPostEn = null;
   function parseLatestMeta(raw){
     const meta = {};
     if(raw.startsWith("---")){
@@ -936,14 +936,15 @@
       return;
     }
     const lang=document.documentElement.lang==="en"?"en":"ru";
-    const title=latestPost.title||latestPost.filename;
-    const desc=latestPost.description||"";
-    const date=latestPost.date||"";
+    const post=(lang==="en"&&latestPostEn)?latestPostEn:latestPost;
+    const title=post.title||post.filename;
+    const desc=post.description||"";
+    const date=post.date||"";
     const label=I18N[lang]["blog.read"];
-    const url="/blog/?post="+encodeURIComponent(latestPost.filename);
-    const cover=latestPost.coverImage
-      ? '<div class="latest-cover"><img src="'+latestPost.coverImage.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" alt=""></div>'
-      : '<div class="latest-cover" style="background:'+latestPost.coverGradient+'">'+(latestPost.coverEmoji||"🦊")+'</div>';
+    const url="/blog/?post="+encodeURIComponent(post.filename);
+    const cover=post.coverImage
+      ? '<div class="latest-cover"><img src="'+post.coverImage.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" alt=""></div>'
+      : '<div class="latest-cover" style="background:'+post.coverGradient+'">'+(post.coverEmoji||"🦊")+'</div>';
     card.innerHTML=cover+'<div class="latest-copy"><p class="latest-date">'+date+'</p><h3>'+title.replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</h3><p>'+desc.replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</p><span class="latest-more">'+label+'</span></div>';
     card.href=url;
     card.setAttribute("aria-label",title);
@@ -961,6 +962,11 @@
         return {...meta,filename:file.name};
       }));
       latestPost=loaded.filter(Boolean).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0]||null;
+      latestPostEn=null;
+      if(latestPost){
+        const enResponse=await fetch(BLOG_RAW+"en/"+encodeURIComponent(latestPost.filename));
+        if(enResponse.ok)latestPostEn={...parseLatestMeta(await enResponse.text()),filename:latestPost.filename};
+      }
       renderLatestPost();
     }catch(error){
       const card=document.getElementById("latest-post-card");
