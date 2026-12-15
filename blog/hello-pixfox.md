@@ -1,6 +1,7 @@
 ---
 title: Привет, это новый блог PixFox!
 date: 2026-12-15
+hidden: true
 description: Добро пожаловать! Здесь будут заметки о творчестве, анимации, Linux и маленьких экспериментах.
 coverEmoji: 🦊
 coverGradient: linear-gradient(135deg, #ff9a3d 0%, #f05b35 52%, #8d55d8 100%)
