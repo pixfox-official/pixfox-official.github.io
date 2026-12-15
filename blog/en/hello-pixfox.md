@@ -1,6 +1,7 @@
 ---
 title: Hello, this is the new PixFox blog!
 date: 2026-12-15
+hidden: true
 description: Welcome! This is where I will share notes about creativity, animation, Linux, and little experiments.
 coverEmoji: 🦊
 coverGradient: linear-gradient(135deg, #ff9a3d 0%, #f05b35 52%, #8d55d8 100%)
