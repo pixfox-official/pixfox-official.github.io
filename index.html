@@ -271,6 +271,23 @@
   .latest-placeholder{animation:pulse 1.8s infinite}
   @media(max-width:650px){.latest-post-card{grid-template-columns:1fr}.latest-cover{min-height:170px}.latest-cover img{min-height:170px}.latest-copy{padding:20px}}
   
+  /* ---------- GitHub community ---------- */
+  .community-panel{background:var(--panel);border:1px solid var(--panel-border);border-radius:22px;padding:30px;position:relative;overflow:hidden}
+  .community-top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+  .follower-count{display:flex;align-items:baseline;gap:9px;color:var(--muted)}
+  .follower-count strong{font:800 clamp(2rem,5vw,3rem) var(--mono,Consolas,monospace);color:var(--fox)}
+  .follower-avatars{display:flex;align-items:center;flex-wrap:wrap;gap:18px;min-height:82px}
+  .follower-avatar{width:68px;height:68px;display:block;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--panel-border);animation:follower-sway 4.2s ease-in-out infinite;transform-origin:50% 65%;transition:box-shadow .25s}
+  .follower-avatar:nth-child(2){animation-delay:-.7s}.follower-avatar:nth-child(3){animation-delay:-1.4s}.follower-avatar:nth-child(4){animation-delay:-2.1s}.follower-avatar:nth-child(5){animation-delay:-2.8s}
+  .follower-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s}
+  .follower-avatar:hover,.follower-avatar:focus-visible{box-shadow:0 0 0 3px var(--fox),0 12px 24px rgba(240,117,42,.2);z-index:2}
+  .follower-avatar:hover img,.follower-avatar:focus-visible img{transform:scale(1.16) rotate(8deg);filter:saturate(1.12)}
+  @keyframes follower-sway{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+  .community-note{color:var(--muted);font-size:.9rem;margin-top:18px}
+  .community-link{display:inline-flex;align-items:center;gap:8px;margin-top:22px;color:var(--fox);font-weight:750;text-decoration:none}
+  .community-link:hover{text-decoration:underline}
+  .community-loading{color:var(--muted);font-size:.92rem}
+
   /* ---------- toolbox ---------- */
   .toolbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
   .tool{
@@ -514,6 +531,24 @@
       </a>
       <a class="latest-more" href="/blog/" data-i18n="blog.more">Все записи в блоге →</a>
     </section>
+    <section id="github-community">
+      <div class="eyebrow" data-i18n="community.eyebrow">// наше сообщество</div>
+      <h2><span class="tick">▸</span><span data-i18n="community.heading">PixFox на GitHub</span></h2>
+      <div class="community-panel">
+        <div class="community-top">
+          <div>
+            <div class="follower-count"><strong id="github-follower-count">—</strong><span data-i18n="community.followers">followers</span></div>
+            <p class="community-note" data-i18n="community.caption">Спасибо каждому, кто следит за моими проектами! 🧡</p>
+          </div>
+          <a class="btn btn-ghost" href="https://github.com/pixfox-official" target="_blank" rel="noopener" data-i18n="community.github">Открыть GitHub ↗</a>
+        </div>
+        <div class="follower-avatars" id="github-follower-avatars" aria-label="GitHub followers">
+          <span class="community-loading" data-i18n="community.loading">Загружаю аватарки…</span>
+        </div>
+        <a class="community-link" href="/followers.html" data-i18n="community.all">Посмотреть всех подписчиков →</a>
+        <p class="community-note" id="github-community-status" aria-live="polite"></p>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -713,6 +748,7 @@
       "doc.title": "PixFox — Анимация, Linux и пиксель-арт",
       "nav.home": "Главная", "nav.projects": "Проекты", "nav.toolbox": "Инструменты", "nav.roadmap": "Roadmap", "nav.episode": "Эпизод", "nav.blog": "Блог", "nav.contact": "Контакты",
       "blog.eyebrow": "// из блога", "blog.heading": "Последняя запись", "blog.loading": "Загружаю последнюю запись…", "blog.more": "Все записи в блоге →", "blog.read": "Читать запись →",
+      "community.eyebrow": "// наше сообщество", "community.heading": "PixFox на GitHub", "community.followers": "подписчиков", "community.caption": "Спасибо каждому, кто следит за моими проектами! 🧡", "community.github": "Открыть GitHub ↗", "community.loading": "Загружаю аватарки…", "community.all": "Посмотреть всех подписчиков →",
       "hero.status": "анимирую на 60 FPS",
       "hero.h1": "Я — <span class='fox'>PixFox</span>!",
       "hero.tagline": "Просто лис с компьютером, кучей пикселей и слишком большим количеством идей.",
@@ -771,6 +807,7 @@
       "doc.title": "PixFox — Animation, Linux & Pixel Art",
       "nav.home": "Home", "nav.projects": "Projects", "nav.toolbox": "Toolbox", "nav.roadmap": "Roadmap", "nav.episode": "Episode", "nav.blog": "Blog", "nav.contact": "Contact",
       "blog.eyebrow": "// from the blog", "blog.heading": "Latest post", "blog.loading": "Loading the latest post…", "blog.more": "All blog posts →", "blog.read": "Read post →",
+      "community.eyebrow": "// our community", "community.heading": "PixFox on GitHub", "community.followers": "followers", "community.caption": "Thank you to everyone following my projects! 🧡", "community.github": "Visit GitHub ↗", "community.loading": "Loading avatars…", "community.all": "View all followers →",
       "hero.status": "currently animating at 60 FPS",
       "hero.h1": "I am <span class='fox'>PixFox</span>!",
       "hero.tagline": "Just a fox with a computer, a bunch of pixels, and too many ideas.",
@@ -974,6 +1011,35 @@
     }
   }
 
+  // ---------- GitHub community ----------
+  async function loadGitHubCommunity(){
+    const count=document.getElementById("github-follower-count");
+    const avatars=document.getElementById("github-follower-avatars");
+    const status=document.getElementById("github-community-status");
+    if(!count||!avatars)return;
+    try{
+      const [profileResponse,followersResponse]=await Promise.all([
+        fetch("https://api.github.com/users/pixfox-official"),
+        fetch("https://api.github.com/users/pixfox-official/followers?per_page=5")
+      ]);
+      if(!profileResponse.ok||!followersResponse.ok)throw new Error("GitHub API unavailable");
+      const profile=await profileResponse.json();
+      const followers=await followersResponse.json();
+      count.textContent=Number(profile.followers||0).toLocaleString();
+      if(!Array.isArray(followers)||followers.length===0){
+        avatars.innerHTML='<span class="community-loading">'+(document.documentElement.lang==="en"?"The first supporters will appear here.":"Первые подписчики появятся здесь.")+'</span>';
+      }else{
+        avatars.innerHTML=followers.slice(0,5).map(user=>
+          '<a class="follower-avatar" href="'+user.html_url+'" target="_blank" rel="noopener" aria-label="@'+String(user.login).replace(/[^a-zA-Z0-9-]/g,"")+'" title="@'+String(user.login).replace(/[^a-zA-Z0-9-]/g,"")+'"><img src="'+user.avatar_url+'" alt="@'+String(user.login).replace(/[^a-zA-Z0-9-]/g,"")+'" loading="lazy"></a>'
+        ).join("");
+      }
+      if(status)status.textContent="";
+    }catch(error){
+      count.textContent="—";
+      avatars.innerHTML='<span class="community-loading">'+(document.documentElement.lang==="en"?"Could not load GitHub followers right now.":"Сейчас не удалось загрузить подписчиков GitHub.")+'</span>';
+    }
+  }
+
   // ---------- init ----------
   let savedLang = "ru", savedTheme = "light";
   try{
@@ -984,6 +1050,7 @@
   setLang(savedLang);
   route();
   loadLatestPost();
+  loadGitHubCommunity();
 </script>
 </body>
 </html>
