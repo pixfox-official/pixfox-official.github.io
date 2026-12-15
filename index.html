@@ -164,16 +164,24 @@
   .btn-ghost:hover{border-color:var(--fox);color:var(--fox);transform:translateY(-3px)}
   .btn svg{width:17px;height:17px;fill:currentColor}
 
-  /* fox mascot (face only, eyes follow cursor) */
+  /* PixFox mascot */
   .mascot{
-    display:flex;justify-content:center;
+    position:relative;isolation:isolate;
+    display:flex;justify-content:center;align-items:center;
     animation:bob 4s ease-in-out infinite;
   }
+  .mascot::before{
+    content:"";position:absolute;z-index:-1;
+    width:78%;height:72%;left:11%;top:14%;
+    border-radius:50%;
+    background:radial-gradient(ellipse,rgba(255,119,34,.48) 0%,rgba(255,119,34,.25) 42%,rgba(255,119,34,0) 74%);
+    filter:blur(38px);pointer-events:none;
+  }
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-  .mascot svg{width:min(340px,72vw);height:auto;filter:var(--mascot-shadow)}
-  .eye-blink{animation:blink 4.6s infinite}
-  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-  .pupil{transition:transform .09s linear}
+  .mascot img{
+    display:block;width:min(380px,80vw);max-height:min(460px,65vh);
+    height:auto;object-fit:contain;filter:drop-shadow(0 14px 24px rgba(20,10,30,.18));
+  }
 
   /* marquee (home page only) */
   .marquee{
@@ -444,39 +452,7 @@
         </div>
 
         <div class="mascot" aria-hidden="true">
-          <!-- Kenney-style flat fox FACE, eyes follow the cursor -->
-          <svg viewBox="0 0 400 330" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="106,116 92,26 172,88" fill="#f0752a"/>
-            <polygon points="114,104 106,52 152,90" fill="#5a4468"/>
-            <polygon points="294,116 308,26 228,88" fill="#f0752a"/>
-            <polygon points="286,104 294,52 248,90" fill="#5a4468"/>
-            <path d="M52 170 Q200 112 348 170 Q352 272 200 310 Q48 272 52 170 Z" fill="#f0752a"/>
-            <path d="M88 250 Q200 226 312 250 Q262 310 200 310 Q138 310 88 250 Z" fill="#ffe0c2"/>
-            <g class="eye">
-              <g class="eye-blink" style="transform-origin:145px 188px">
-                <ellipse cx="145" cy="188" rx="25" ry="28" fill="#fff"/>
-                <g class="pupil">
-                  <circle cx="149" cy="192" r="11.5" fill="#2a2138"/>
-                  <circle cx="153" cy="187" r="4" fill="#fff"/>
-                </g>
-              </g>
-            </g>
-            <g class="eye">
-              <g class="eye-blink" style="transform-origin:255px 188px">
-                <ellipse cx="255" cy="188" rx="25" ry="28" fill="#fff"/>
-                <g class="pupil">
-                  <circle cx="259" cy="192" r="11.5" fill="#2a2138"/>
-                  <circle cx="263" cy="187" r="4" fill="#fff"/>
-                </g>
-              </g>
-            </g>
-            <polygon points="200,232 185,217 215,217" fill="#2a2138"/>
-            <path d="M200 234 Q192 250 177 246 M200 234 Q208 250 223 246" stroke="#2a2138" stroke-width="5" fill="none" stroke-linecap="round"/>
-            <rect x="52" y="66" width="13" height="13" fill="#c98a12"/>
-            <rect x="336" y="90" width="11" height="11" fill="#7c5cff"/>
-            <rect x="356" y="62" width="9" height="9" fill="#c98a12" opacity=".65"/>
-            <rect x="40" y="120" width="9" height="9" fill="#7c5cff" opacity=".55"/>
-          </svg>
+          <img src="assets/pixfox-mascot.webp" alt="" width="380" height="366" fetchpriority="high">
         </div>
       </div>
     </header>
@@ -942,27 +918,6 @@
       p.style.opacity = (0.08+Math.random()*0.16).toFixed(2);
       holder.appendChild(p);
     }
-  })();
-
-  // ---------- cat-like eye tracking ----------
-  (function(){
-    const MAX = 8; // max pupil shift in px
-    document.addEventListener("mousemove", (e) => {
-      document.querySelectorAll(".mascot .eye").forEach((eye) => {
-        const white = eye.querySelector("ellipse");
-        if(!white) return;
-        const r = white.getBoundingClientRect();
-        const cx = r.left + r.width/2;
-        const cy = r.top + r.height/2;
-        const dx = e.clientX - cx;
-        const dy = e.clientY - cy;
-        const dist = Math.hypot(dx, dy) || 1;
-        const fx = (dx / dist) * MAX;
-        const fy = (dy / dist) * MAX;
-        const pupil = eye.querySelector(".pupil");
-        if(pupil) pupil.style.transform = `translate(${fx}px, ${fy}px)`;
-      });
-    }, {passive:true});
   })();
 
   // ---------- latest blog post ----------
