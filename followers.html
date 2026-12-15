@@ -50,6 +50,18 @@ h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.1;letter-spacing:-.04em;marg
 @keyframes appear{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}@keyframes avatar-float{0%,100%{translate:0 2px;rotate:-1deg}50%{translate:0 -7px;rotate:1deg}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:620px){.nav{padding:10px 12px}.wrap{padding:36px 14px 70px}.directory-tools{gap:9px}.sort-select{flex:1}.offline-state{grid-template-columns:1fr;text-align:center;padding:22px 18px;gap:8px}.offline-art{max-width:185px}.offline-copy h2{font-size:1.25rem}}
+
+/* Interactive follower field */
+.scene-stats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+.scene-stat{min-width:132px;padding:12px 17px;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
+.scene-stat strong{display:block;font:800 1.45rem/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.scene-stat span{font-size:.78rem;color:var(--muted)}
+#scene{position:relative;width:100%;height:clamp(350px,55vw,560px);min-height:330px;border:1px solid var(--border);border-radius:26px;overflow:hidden;background:radial-gradient(ellipse at 20% 15%,rgba(240,117,42,.13),transparent 42%),radial-gradient(ellipse at 85% 85%,rgba(124,92,255,.13),transparent 44%),linear-gradient(145deg,var(--panel),var(--bg));box-shadow:var(--shadow);touch-action:pan-y}
+#scene canvas{display:block;width:100%;height:100%}
+.scene-tip{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-125%);padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:var(--nav);backdrop-filter:blur(12px);box-shadow:var(--shadow);font-size:.85rem;font-weight:750;white-space:nowrap;color:var(--ink)}
+.scene-help{margin:12px 2px 0;color:var(--muted);font-size:.84rem}
+.scene-empty{display:grid;place-items:center;height:100%;padding:24px;text-align:center;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){#scene canvas{scroll-behavior:auto}}
 </style></head>
 <body>
 <div class="ambient" id="ambient" aria-hidden="true"></div>
@@ -58,17 +70,18 @@ h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.1;letter-spacing:-.04em;marg
 <div class="eyebrow">// PixFox community</div><h1 data-i18n="title">Подписчики GitHub</h1>
 <p class="intro" data-i18n="intro">Люди, которые следят за PixFox на GitHub. Нажми на аватар, чтобы открыть профиль.</p>
 <div class="summary" aria-live="polite"><span class="count-icon" aria-hidden="true">👥</span><div class="count-copy"><strong id="count">—</strong><span data-i18n="followers">подписчиков</span></div></div>
+<div class="scene-stats" aria-live="polite"><div class="scene-stat"><strong id="online-count">0</strong><span data-i18n="floatingNow">В поле сейчас</span></div><div class="scene-stat"><strong id="peak-count">0</strong><span data-i18n="fieldPeak">Максимум в поле</span></div></div>
 <div class="directory-tools">
 <label class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input class="search-input" id="search" type="search" data-i18n-placeholder="search" placeholder="Найти подписчика…" autocomplete="off"></label>
 <select class="sort-select" id="sort" aria-label="Sort followers"><option value="recent" data-i18n="sortRecent">Сначала новые</option><option value="az" data-i18n="sortAZ">По имени: А—Я</option></select>
 </div>
 <div class="results-label"><span data-i18n="directoryLabel">Сообщество</span><strong id="shown-count">—</strong></div>
-<div class="grid" id="followers"><div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><p data-i18n="loading">Загружаю подписчиков…</p></div></div>
+<div id="scene" role="group" aria-label="Интерактивное поле подписчиков"><div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><p data-i18n="loading">Загружаю подписчиков…</p></div></div><p class="scene-help" data-i18n="sceneHelp">Нажми на шарик, чтобы открыть профиль. Наведи или коснись, чтобы увидеть имя.</p>
 <p class="status" id="status" aria-live="polite"></p>
 <button class="load-more" id="more" type="button" hidden data-i18n="more">Загрузить ещё</button>
 </main>
 <script>
-const words={ru:{home:"На главную",title:"Подписчики GitHub",intro:"Люди, которые следят за PixFox на GitHub. Открывай профили и знакомься с сообществом.",followers:"подписчиков",loading:"Загружаю подписчиков…",more:"Загрузить ещё",end:"Ты просмотрел всех загруженных подписчиков.",error:"Не удалось загрузить подписчиков. Попробуй обновить страницу.",search:"Найти подписчика…",sortRecent:"Сначала новые",sortAZ:"По имени: А—Я",directoryLabel:"Сообщество",profile:"Открыть профиль",noResults:"По этому запросу никого не найдено.",offlineTitle:"Кажется, связь потерялась",offlineText:"Не получается связаться с GitHub. Проверь подключение к интернету и попробуй ещё раз.",retry:"Попробовать снова"},en:{home:"Home",title:"GitHub Followers",intro:"People following PixFox on GitHub. Explore their profiles and meet the community.",followers:"followers",loading:"Loading followers…",more:"Load more",end:"You've viewed all loaded followers.",error:"Could not load followers. Please refresh the page.",search:"Find a follower…",sortRecent:"Newest first",sortAZ:"Name: A—Z",directoryLabel:"Community",profile:"Open profile",noResults:"No followers match your search.",offlineTitle:"Looks like we lost connection",offlineText:"We couldn't reach GitHub. Check your internet connection and try again.",retry:"Try again"}}
+const words={ru:{home:"На главную",title:"Подписчики GitHub",intro:"Люди, которые следят за PixFox на GitHub. Открывай профили и знакомься с сообществом.",followers:"подписчиков",floatingNow:"В поле сейчас",fieldPeak:"Рекорд поля",sceneHelp:"Нажми на шарик, чтобы открыть профиль. Наведи или коснись, чтобы увидеть имя.",loading:"Загружаю подписчиков…",more:"Загрузить ещё",end:"Ты просмотрел всех загруженных подписчиков.",error:"Не удалось загрузить подписчиков. Попробуй обновить страницу.",search:"Найти подписчика…",sortRecent:"Сначала новые",sortAZ:"По имени: А—Я",directoryLabel:"Сообщество",profile:"Открыть профиль",noResults:"По этому запросу никого не найдено.",offlineTitle:"Кажется, связь потерялась",offlineText:"Не получается связаться с GitHub. Проверь подключение к интернету и попробуй ещё раз.",retry:"Попробовать снова"},en:{home:"Home",title:"GitHub Followers",intro:"People following PixFox on GitHub. Explore their profiles and meet the community.",followers:"followers",floatingNow:"In the field now",fieldPeak:"Field record",sceneHelp:"Tap a bubble to open the profile. Hover or touch to see the username.",loading:"Loading followers…",more:"Load more",end:"You've viewed all loaded followers.",error:"Could not load followers. Please refresh the page.",search:"Find a follower…",sortRecent:"Newest first",sortAZ:"Name: A—Z",directoryLabel:"Community",profile:"Open profile",noResults:"No followers match your search.",offlineTitle:"Looks like we lost connection",offlineText:"We couldn't reach GitHub. Check your internet connection and try again.",retry:"Try again"}}
 let lang="ru",page=1,loading=false,done=false;
 const grid=document.getElementById("followers"),more=document.getElementById("more"),status=document.getElementById("status"),searchInput=document.getElementById("search"),sortSelect=document.getElementById("sort"),shownCount=document.getElementById("shown-count");
 let allUsers=[];
@@ -77,24 +90,41 @@ document.getElementById("lang").onclick=()=>setLang(lang==="ru"?"en":"ru");
 document.getElementById("theme").onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme!=="dark";d.dataset.theme=dark?"dark":"light";document.getElementById("theme").textContent=dark?"🌙":"☀️";try{localStorage.setItem("pixfox-theme",d.dataset.theme)}catch(e){}};
 try{if(localStorage.getItem("pixfox-theme")==="dark"){document.documentElement.dataset.theme="dark";document.getElementById("theme").textContent="🌙"}}catch(e){}
 const CACHE_KEY="pixfox-followers-cache-v1";
-function renderUsers(users){
- if(Array.isArray(users))allUsers=users.slice();
- const query=(searchInput.value||"").trim().toLowerCase();
- let visible=allUsers.filter(u=>String(u.login||"").toLowerCase().includes(query));
- if(sortSelect.value==="az")visible.sort((a,b)=>String(a.login).localeCompare(String(b.login)));
- shownCount.textContent=visible.length+" / "+allUsers.length;
- if(!visible.length){grid.innerHTML='<div class="empty-state">'+words[lang].noResults+'</div>';return;}
- grid.innerHTML=visible.map((u,i)=>'<a class="user" style="animation-delay:'+Math.min(i,12)*24+'ms" href="'+u.html_url+'" target="_blank" rel="noopener" title="@'+u.login+'"><span class="avatar-shell"><img class="avatar" src="'+u.avatar_url+'" alt="" loading="lazy"></span><span class="user-copy"><span class="login">@'+u.login+'</span><span class="user-subtitle">'+words[lang].profile+'</span></span><span class="user-arrow" aria-hidden="true">↗</span></a>').join("");
-}
-searchInput.addEventListener("input",()=>renderUsers());
-sortSelect.addEventListener("change",()=>renderUsers());
+const scene=document.getElementById("scene"),sceneCount=document.getElementById("online-count"),peakCount=document.getElementById("peak-count");
+const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MAX_BUBBLES=26, bubbles=[];let sceneW=0,sceneH=0,peak=0,hovered=null,raf=0,lastFrame=performance.now();
+let sceneUsers=[];
+const imageCache=new Map();
+scene.innerHTML="";scene.appendChild(canvas);
+function resizeScene(){const r=scene.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);sceneW=r.width;sceneH=r.height;canvas.width=Math.round(sceneW*dpr);canvas.height=Math.round(sceneH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);for(const b of bubbles){b.x=Math.max(b.r,Math.min(sceneW-b.r,b.x));b.y=Math.max(b.r,Math.min(sceneH-b.r,b.y));}}
+new ResizeObserver(resizeScene).observe(scene);resizeScene();
+function avatarImage(url){if(!imageCache.has(url)){const img=new Image();img.crossOrigin="anonymous";img.src=url;imageCache.set(url,img);}return imageCache.get(url);}
+function seedScene(users){bubbles.length=0;sceneUsers=users.slice(0,MAX_BUBBLES);for(const u of sceneUsers){const r=30+Math.random()*9;bubbles.push({user:u,r,x:r+Math.random()*Math.max(1,sceneW-2*r),y:r+Math.random()*Math.max(1,sceneH-2*r),vx:(Math.random()-.5)*.42,vy:(Math.random()-.5)*.38,phase:Math.random()*Math.PI*2});}updateSceneStats();drawScene(performance.now());}
+function updateSceneStats(){sceneCount.textContent=bubbles.length;peak=Math.max(peak,bubbles.length);peakCount.textContent=peak;}
+function drawBubble(b,now){const {x,y,r,user}=b;ctx.save();ctx.shadowColor="rgba(240,117,42,.2)";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x,y,r+3,0,Math.PI*2);const ring=ctx.createLinearGradient(x-r,y-r,x+r,y+r);ring.addColorStop(0,"#ffbd79");ring.addColorStop(.55,"#f0752a");ring.addColorStop(1,"#8b72e8");ctx.fillStyle=ring;ctx.fill();ctx.shadowBlur=0;ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();const img=avatarImage(user.avatar_url);if(img.complete&&img.naturalWidth){ctx.drawImage(img,x-r,y-r,r*2,r*2);}else{ctx.fillStyle="rgba(124,92,255,.25)";ctx.fillRect(x-r,y-r,r*2,r*2);ctx.fillStyle="white";ctx.font="700 18px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(user.login||"?").slice(0,2).toUpperCase(),x,y);}ctx.restore();ctx.beginPath();ctx.ellipse(x-r*.3,y-r*.48,r*.32,r*.13,-.45,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.28)";ctx.fill();if(b===hovered){ctx.beginPath();ctx.arc(x,y,r+7,0,Math.PI*2);ctx.strokeStyle="rgba(240,117,42,.8)";ctx.lineWidth=2;ctx.stroke();}ctx.restore();}
+function drawScene(now){ctx.clearRect(0,0,sceneW,sceneH);for(const b of bubbles)drawBubble(b,now);}
+function animateScene(now){const dt=Math.min((now-lastFrame)/16.67,2);lastFrame=now;if(!reducedMotion){for(const b of bubbles){b.phase+=.018*dt;b.vx+=Math.sin(b.phase)*.002*dt;b.vy+=Math.cos(b.phase*.7)*.0015*dt;b.vx*=Math.pow(.995,dt);b.vy*=Math.pow(.995,dt);b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<b.r||b.x>sceneW-b.r)b.vx*=-1;if(b.y<b.r||b.y>sceneH-b.r)b.vy*=-1;b.x=Math.max(b.r,Math.min(sceneW-b.r,b.x));b.y=Math.max(b.r,Math.min(sceneH-b.r,b.y));}}drawScene(now);if(!document.hidden)raf=requestAnimationFrame(animateScene);}
+function startScene(){cancelAnimationFrame(raf);lastFrame=performance.now();raf=requestAnimationFrame(animateScene);}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(raf);else startScene();});
+function pointInScene(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function hitBubble(x,y){for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];if((x-b.x)**2+(y-b.y)**2<=(b.r+4)**2)return b;}return null;}
+function showSceneTip(b,x,y){let tip=scene.querySelector(".scene-tip");if(!tip){tip=document.createElement("div");tip.className="scene-tip";scene.appendChild(tip);}tip.textContent="@"+b.user.login;tip.style.left=Math.max(65,Math.min(sceneW-65,x))+"px";tip.style.top=Math.max(48,y-8)+"px";}
+function hideSceneTip(){scene.querySelector(".scene-tip")?.remove();}
+canvas.addEventListener("pointermove",e=>{const p=pointInScene(e),b=hitBubble(p.x,p.y);hovered=b;canvas.style.cursor=b?"pointer":"default";if(b)showSceneTip(b,p.x,p.y);else hideSceneTip();});
+canvas.addEventListener("pointerleave",()=>{hovered=null;hideSceneTip();});
+canvas.addEventListener("pointerdown",e=>{const p=pointInScene(e),b=hitBubble(p.x,p.y);if(!b)return;if(!reducedMotion){b.vy=-1.5;b.vx+=(Math.random()-.5)*.5;}window.open(b.user.html_url,"_blank","noopener");});
+function renderUsers(users){if(Array.isArray(users))allUsers=users.slice();const query=(searchInput.value||"").trim().toLowerCase();let visible=allUsers.filter(u=>String(u.login||"").toLowerCase().includes(query));if(sortSelect.value==="az")visible.sort((a,b)=>String(a.login).localeCompare(String(b.login)));shownCount.textContent=visible.length+" / "+allUsers.length;if(!visible.length){bubbles.length=0;scene.innerHTML='<div class="scene-empty">'+words[lang].noResults+'</div>';updateSceneStats();return;}if(!scene.querySelector("canvas")){scene.innerHTML="";scene.appendChild(canvas);}seedScene(visible);startScene();}
+searchInput.addEventListener("input",()=>renderUsers());sortSelect.addEventListener("change",()=>renderUsers());
+function getCached(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null")}catch(e){return null}}
+function saveCached(profile,users){try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:Date.now(),followers:profile.followers,users}))}catch(e){}}
 function renderOffline(){
- const cachedCards=allUsers.length?grid.innerHTML:"";
+ const cachedCards=allUsers.length?scene.innerHTML:"";
  const art = '<svg class="offline-art" viewBox="0 0 320 300" role="img" aria-label="Cute orange fox mascot holding a disconnected cable"><defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc27b"/><stop offset=".42" stop-color="#ff913b"/><stop offset="1" stop-color="#c94e18"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff4df"/><stop offset="1" stop-color="#e9c9a4"/></linearGradient><linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b88f5"/><stop offset="1" stop-color="#5140a5"/></linearGradient><filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="7"/></filter></defs><ellipse cx="160" cy="275" rx="91" ry="15" fill="#30243a" opacity=".16" filter="url(#shadow)"/><path d="M94 117 65 27Q63 15 76 22l72 52 29-1 69-51q14-9 13 7l-19 92Z" fill="#b94c20" stroke="#963b1b" stroke-width="3"/><path d="m83 89-9-47 47 34Z M235 88l12-47-47 34Z" fill="#f6c0a0"/><path d="M93 107Q94 65 160 62q66 3 67 45l13 68q-1 72-80 83-79-11-80-83Z" fill="url(#fur)" stroke="#b84c20" stroke-width="3"/><path d="M98 145Q112 105 160 105t62 40q-9 59-62 66-53-7-62-66Z" fill="url(#cream)"/><ellipse cx="130" cy="142" rx="9" ry="13" fill="#33263b"/><ellipse cx="190" cy="142" rx="9" ry="13" fill="#33263b"/><circle cx="127" cy="137" r="3" fill="#fff"/><circle cx="187" cy="137" r="3" fill="#fff"/><path d="m150 164 10-7 10 7-10 9Z" fill="#553448"/><path d="M160 173q-9 13-20 5m20-5q9 13 20 5" fill="none" stroke="#68404a" stroke-width="3" stroke-linecap="round"/><path d="M116 204q44 19 88 0l26 60q-70 36-140 0Z" fill="url(#shirt)" stroke="#40347f" stroke-width="3"/><path d="M94 202q-27 21-33 44l22 12 31-34m111-22q27 21 33 44l-22 12-31-34" fill="none" stroke="url(#fur)" stroke-width="22" stroke-linecap="round"/><path d="M49 246c-27-9-27-36-8-48 15-9 31 2 29 18-2 12-14 14-20 7" fill="none" stroke="#6d58c7" stroke-width="7" stroke-linecap="round"/><path d="M48 203q-9-10-17-1l-8 10 17 11" fill="none" stroke="#6d58c7" stroke-width="6" stroke-linecap="round"/><path d="M44 211l-12-3m11 10-12 4" stroke="#d8ceff" stroke-width="3" stroke-linecap="round"/><path d="M256 238q25-12 20-34" fill="none" stroke="#6d58c7" stroke-width="7" stroke-linecap="round"/><rect x="267" y="188" width="24" height="22" rx="5" fill="#8d78ed" stroke="#5140a5" stroke-width="3" transform="rotate(12 279 199)"/><path d="M274 190v9m9-8v9" stroke="#eeeaff" stroke-width="3" stroke-linecap="round"/><path d="M99 93q18-25 43-26" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="12" stroke-linecap="round"/><path d="M225 89q18 28 13 51" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="8" stroke-linecap="round"/></svg>';
- grid.innerHTML='<section class="offline-state">'+art+'<div class="offline-copy"><h2>'+words[lang].offlineTitle+'</h2><p>'+words[lang].offlineText+'</p><button class="retry-btn" id="retry">'+words[lang].retry+'</button></div></section>'+cachedCards;
+ scene.innerHTML='<section class="offline-state">'+art+'<div class="offline-copy"><h2>'+words[lang].offlineTitle+'</h2><p>'+words[lang].offlineText+'</p><button class="retry-btn" id="retry">'+words[lang].retry+'</button></div></section>'+cachedCards;
  document.getElementById("retry").onclick=()=>{page=1;done=false;allUsers=[];loadFollowers();};
 }
-function renderError(message,offline){if(offline){renderOffline();return;}grid.innerHTML='<div class="empty-state">'+message+'</div>';}
+function renderError(message,offline){if(offline){renderOffline();return;}scene.innerHTML='<div class="empty-state">'+message+'</div>';}
 function getCached(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null")}catch(e){return null}}
 function saveCached(profile,users){try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:Date.now(),followers:profile.followers,users}))}catch(e){}}
 async function loadFollowers(){
@@ -105,7 +135,7 @@ async function loadFollowers(){
    document.getElementById("count").textContent=Number(cached.followers||0).toLocaleString();
    renderUsers(cached.users);
  }else if(page===1){
-   grid.innerHTML='<div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><p>'+words[lang].loading+'</p></div>';
+   scene.innerHTML='<div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><p>'+words[lang].loading+'</p></div>';
  }
  try{
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
@@ -127,7 +157,7 @@ async function loadFollowers(){
    const profile=await profileResponse.json(),users=await listResponse.json();
    document.getElementById("count").textContent=Number(profile.followers||0).toLocaleString();
    if(!Array.isArray(users)||users.length===0){
-     done=true;if(page===1)grid.innerHTML="<div class=\"empty-state\">"+(lang==="ru"?"Пока здесь никого нет.":"No followers yet.")+"</div>";
+     done=true;if(page===1)scene.innerHTML="<div class=\"empty-state\">"+(lang==="ru"?"Пока здесь никого нет.":"No followers yet.")+"</div>";
      status.textContent=page===1?(lang==="ru"?"Пока здесь никого нет.":"No followers yet."):words[lang].end;
      more.hidden=true;return;
    }
