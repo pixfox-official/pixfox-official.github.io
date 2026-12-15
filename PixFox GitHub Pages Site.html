@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixFox — Анимация, Linux и пиксель-арт</title>
+<meta name="description" content="PixFox: fox making stickmen move, exploring Linux and loving pixels.">
+<style>
+  :root{
+    --bg:#faf7f2;
+    --bg2:#f3eee4;
+    --panel:#ffffff;
+    --panel-border:#e7ddcc;
+    --ink:#2a2138;
+    --muted:#6f6480;
+    --fox:#f0752a;
+    --fox-deep:#c9571a;
+    --accent:#7c5cff;
+    --pixel:#c98a12;
+    --brand-pix:#2a2138;
+    --nav-bg:rgba(250,247,242,.85);
+    --hover-shadow:0 18px 38px rgba(42,33,56,.12);
+    --mascot-shadow:drop-shadow(0 20px 32px rgba(42,33,56,.16));
+    --chip-bg:rgba(124,92,255,.10);
+    --chip-ink:#5f43d8;
+    --chip-border:rgba(124,92,255,.3);
+  }
+  [data-theme="dark"]{
+    --bg:#17121f;
+    --bg2:#1e1830;
+    --panel:#241c38;
+    --panel-border:#332a52;
+    --ink:#f2ecff;
+    --muted:#a89cc8;
+    --brand-pix:#ffffff;
+    --nav-bg:rgba(23,18,31,.82);
+    --hover-shadow:0 18px 38px rgba(0,0,0,.4);
+    --mascot-shadow:drop-shadow(0 24px 40px rgba(0,0,0,.45));
+    --chip-bg:rgba(143,107,255,.14);
+    --chip-ink:#c3b1ff;
+    --chip-border:rgba(143,107,255,.3);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font,"Segoe UI",system-ui,-apple-system,sans-serif);
+    overflow-x:hidden;
+    line-height:1.6;
+    transition:background .3s,color .3s;
+  }
+  ::selection{background:var(--fox);color:#fff}
+
+  /* ---------- animated pixel sky ---------- */
+  .pixels{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .px{
+    position:absolute;
+    width:10px;height:10px;
+    opacity:.28;
+    image-rendering:pixelated;
+    animation:float linear infinite;
+  }
+  @keyframes float{
+    0%{transform:translateY(105vh) rotate(0deg)}
+    100%{transform:translateY(-10vh) rotate(360deg)}
+  }
+
+  /* ---------- layout ---------- */
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 24px}
+  section{padding:88px 0}
+  .eyebrow{
+    font-family:var(--mono,"JetBrains Mono",Consolas,monospace);
+    font-size:.8rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--fox);
+    margin-bottom:10px;
+  }
+  h2{font-size:clamp(1.7rem,4vw,2.4rem);margin-bottom:28px;letter-spacing:-.02em}
+  h2 .tick{color:var(--fox)}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);
+    background:var(--nav-bg);
+    border-bottom:1px solid var(--panel-border);
+    transition:background .3s;
+  }
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+  .brand{
+    display:flex;align-items:center;gap:6px;
+    font-weight:800;font-size:1.15rem;
+    color:var(--ink);text-decoration:none;
+  }
+  .brand .word{display:inline-flex;letter-spacing:-.01em}
+  .brand .l1{color:var(--brand-pix)}
+  .brand .l2{color:var(--fox)}
+  .brand .emoji{filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+  .nav-right{display:flex;align-items:center;gap:18px}
+  .nav-links{display:flex;gap:22px}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:.92rem;transition:color .2s}
+  .nav-links a:hover{color:var(--fox)}
+  .nav-links a.active{color:var(--fox);font-weight:700}
+  .controls{display:flex;align-items:center;gap:10px}
+  .icon-btn{
+    border:1px solid var(--panel-border);
+    background:var(--panel);
+    border-radius:10px;padding:7px 11px;
+    cursor:pointer;font-size:1rem;line-height:1;
+    color:var(--ink);
+    transition:transform .2s,border-color .2s;
+  }
+  .icon-btn:hover{transform:translateY(-2px);border-color:var(--fox)}
+  .lang{
+    display:flex;gap:4px;
+    border:1px solid var(--panel-border);
+    border-radius:10px;padding:3px;
+    background:var(--panel);
+  }
+  .lang button{
+    border:0;background:transparent;cursor:pointer;
+    font-family:var(--mono,"JetBrains Mono",Consolas,monospace);font-size:.75rem;font-weight:700;
+    color:var(--muted);padding:5px 10px;border-radius:7px;
+    transition:all .2s;
+  }
+  .lang button.active{background:var(--fox);color:#fff}
+  @media(max-width:960px){.nav-links{display:none}}
+
+  /* ---------- hero (home page only) ---------- */
+  header.hero{padding:90px 0 70px}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+  @media(max-width:860px){.hero-grid{grid-template-columns:1fr;text-align:center}.hero-text{text-align:center}.cta{justify-content:center}}
+  .status{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--mono,"JetBrains Mono",Consolas,monospace);font-size:.78rem;color:var(--muted);
+    border:1px solid var(--panel-border);
+    background:var(--panel);
+    padding:6px 14px;border-radius:999px;margin-bottom:22px;
+  }
+  .status .led{width:8px;height:8px;border-radius:50%;background:#22a55b;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  h1{font-size:clamp(2.5rem,6.5vw,4.3rem);line-height:1.06;letter-spacing:-.03em;margin-bottom:18px}
+  h1 .fox{color:var(--fox)}
+  .tagline{
+    font-size:1.12rem;color:var(--muted);max-width:520px;margin-bottom:10px;
+  }
+  .fps{font-family:var(--mono,"JetBrains Mono",Consolas,monospace);color:var(--pixel);font-size:.92rem;margin-bottom:34px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:13px 26px;border-radius:12px;
+    font-weight:700;font-size:.95rem;text-decoration:none;
+    transition:transform .18s, box-shadow .18s, background .18s;
+    cursor:pointer;border:0;
+  }
+  .btn-primary{background:var(--fox);color:#fff;box-shadow:0 6px 0 var(--fox-deep)}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--fox-deep)}
+  .btn-primary:active{transform:translateY(2px);box-shadow:0 2px 0 var(--fox-deep)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--panel-border)}
+  .btn-ghost:hover{border-color:var(--fox);color:var(--fox);transform:translateY(-3px)}
+  .btn svg{width:17px;height:17px;fill:currentColor}
+
+  /* fox mascot (face only, eyes follow cursor) */
+  .mascot{
+    display:flex;justify-content:center;
+    animation:bob 4s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  .mascot svg{width:min(340px,72vw);height:auto;filter:var(--mascot-shadow)}
+  .eye-blink{animation:blink 4.6s infinite}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  .pupil{transition:transform .09s linear}
+
+  /* marquee (home page only) */
+  .marquee{
+    border-top:1px solid var(--panel-border);
+    border-bottom:1px solid var(--panel-border);
+    background:var(--bg2);
+    overflow:hidden;white-space:nowrap;
+    font-family:var(--mono,"JetBrains Mono",Consolas,monospace);font-size:.85rem;color:var(--muted);
+    padding:14px 0;
+  }
+  .marquee-track{display:inline-block;animation:slide 26s linear infinite}
+  .marquee-track span{margin:0 26px;color:var(--fox)}
+  @keyframes slide{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+  /* ---------- about (home page) ---------- */
+  .about{max-width:820px}
+  .about p{font-size:1.08rem;color:var(--ink);margin-bottom:18px}
+  .about p b{color:var(--fox)}
+  .hobbies{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:34px}
+  .hobby{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:16px;
+    padding:22px;
+    text-align:center;
+    transition:transform .2s,border-color .2s,box-shadow .2s;
+  }
+  .hobby:hover{transform:translateY(-5px);border-color:var(--fox);box-shadow:var(--hover-shadow)}
+  .hobby .ico{font-size:2rem;margin-bottom:10px;display:block}
+  .hobby h3{font-size:1rem;margin-bottom:6px}
+  .hobby p{color:var(--muted);font-size:.85rem}
+  .now{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:20px;
+    padding:34px 30px;
+    margin-top:48px;
+  }
+  .now h3{font-size:1.3rem;margin-bottom:18px}
+  .now ul{list-style:none}
+  .now li{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:10px 0;
+    border-bottom:1px dashed var(--panel-border);
+    color:var(--muted);font-size:.98rem;
+  }
+  .now li:last-child{border-bottom:0}
+  .now li .ni{flex-shrink:0;margin-top:2px}
+  .now li b{color:var(--ink)}
+
+  /* ---------- cards ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:16px;
+    padding:26px;
+    transition:transform .22s,border-color .22s,box-shadow .22s;
+    position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:repeating-linear-gradient(90deg,var(--fox) 0 10px,transparent 10px 20px);
+    opacity:0;transition:opacity .22s;
+  }
+  .card:hover{transform:translateY(-6px);border-color:var(--fox);box-shadow:var(--hover-shadow)}
+  .card:hover::before{opacity:1}
+  .card h3{font-size:1.12rem;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .card p{color:var(--muted);font-size:.94rem}
+  .card .chiprow{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    font-family:var(--mono,"JetBrains Mono",Consolas,monospace);font-size:.7rem;
+    background:var(--chip-bg);color:var(--chip-ink);
+    padding:4px 10px;border-radius:6px;border:1px solid var(--chip-border);
+  }
+  .chip.fox{background:rgba(240,117,42,.10);color:var(--fox-deep);border-color:rgba(240,117,42,.35)}
+  [data-theme="dark"] .chip.fox{color:var(--fox)}
+  .card a.link, .step a.link{
+    display:inline-block;margin-top:16px;color:var(--fox);text-decoration:none;
+    font-weight:700;font-size:.9rem;
+  }
+  .card a.link:hover{text-decoration:underline}
+
+  /* ---------- toolbox ---------- */
+  .toolbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+  .tool{
+    background:var(--panel);border:1px solid var(--panel-border);
+    border-radius:16px;padding:24px;
+  }
+  .tool h3{font-size:.95rem;margin-bottom:14px;color:var(--ink)}
+  .tool ul{list-style:none;display:flex;flex-wrap:wrap;gap:9px}
+  .tool li{
+    font-family:var(--mono,"JetBrains Mono",Consolas,monospace);font-size:.78rem;
+    background:var(--bg2);border:1px solid var(--panel-border);
+    padding:6px 12px;border-radius:8px;color:var(--muted);
+    transition:all .2s;
+  }
+  .tool li:hover{border-color:var(--fox);color:var(--fox);transform:translateY(-2px)}
+  .tool li.hot{color:var(--pixel);border-color:rgba(201,138,18,.45)}
+
+  /* ---------- roadmap ---------- */
+  .timeline{position:relative;padding-left:30px}
+  .timeline::before{
+    content:"";position:absolute;left:8px;top:6px;bottom:6px;width:4px;
+    background:repeating-linear-gradient(180deg,var(--panel-border) 0 8px,transparent 8px 16px);
+  }
+  .step{position:relative;margin-bottom:30px}
+  .step::before{
+    content:"";position:absolute;left:-30px;top:4px;
+    width:20px;height:20px;background:var(--bg);
+    border:4px solid var(--accent);border-radius:4px;
+    image-rendering:pixelated;
+  }
+  .step.done::before{border-color:var(--fox);background:var(--fox)}
+  .step h3{font-size:1.02rem;margin-bottom:4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .step p{color:var(--muted);font-size:.93rem;max-width:640px}
+  .badge{
+    display:inline-flex;align-items:center;gap:7px;
+    font-family:var(--mono,"JetBrains Mono",Consolas,monospace);font-size:.66rem;
+    padding:3px 9px;border-radius:5px;
+  }
+  .badge.done{background:rgba(240,117,42,.12);color:var(--fox-deep);border:1px solid rgba(240,117,42,.4)}
+  [data-theme="dark"] .badge.done{color:var(--fox)}
+  .badge.next{background:rgba(124,92,255,.12);color:var(--chip-ink);border:1px solid var(--chip-border)}
+  .badge.plan{background:transparent;color:var(--muted);border:1px dashed var(--panel-border)}
+  .badge.someday{background:var(--bg2);color:var(--muted);border:1px solid var(--panel-border)}
+  .spin{
+    width:13px;height:13px;border-radius:50%;
+    border:2px solid rgba(124,92,255,.25);
+    border-top-color:var(--accent);
+    animation:spin 1s linear infinite;
+    display:inline-block;vertical-align:middle;
+  }
+  .badge .spin{width:10px;height:10px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- contact ---------- */
+  .contact{
+    text-align:center;
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:24px;padding:64px 28px;
+    position:relative;overflow:hidden;
+  }
+  .contact h2{margin-bottom:12px}
+  .contact p{color:var(--muted);max-width:480px;margin:0 auto 30px}
+  footer{
+    text-align:center;padding:40px 0 56px;color:var(--muted);
+    font-family:var(--mono,"JetBrains Mono",Consolas,monospace);font-size:.82rem;
+  }
+  footer .heart{color:var(--fox)}
+  a{color:inherit}
+
+  /* ---------- episode page ---------- */
+  .pipeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+  .stage{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:16px;
+    padding:26px 22px;
+    position:relative;
+    transition:transform .22s,border-color .22s,box-shadow .22s;
+  }
+  .stage:hover{transform:translateY(-5px);border-color:var(--fox);box-shadow:var(--hover-shadow)}
+  .stage .num{
+    font-family:var(--mono,"JetBrains Mono",Consolas,monospace);font-weight:700;font-size:.8rem;
+    width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+    background:var(--fox);color:#fff;border-radius:8px;margin-bottom:16px;
+    box-shadow:3px 3px 0 var(--fox-deep);
+  }
+  .stage h3{font-size:1.05rem;margin-bottom:8px}
+  .stage p{color:var(--muted);font-size:.9rem;min-height:66px}
+</style>
+</head>
+<body>
+
+<div class="pixels" id="pixels"></div>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="brand" href="#/home"><span class="word"><span class="l1">Pix</span><span class="l2">Fox</span></span><span class="emoji">🦊</span></a>
+    <div class="nav-right">
+      <div class="nav-links" id="navLinks">
+        <a href="#/home" data-page="home" data-i18n="nav.home">Главная</a>
+        <a href="#/projects" data-page="projects" data-i18n="nav.projects">Проекты</a>
+        <a href="#/toolbox" data-page="toolbox" data-i18n="nav.toolbox">Инструменты</a>
+        <a href="#/roadmap" data-page="roadmap" data-i18n="nav.roadmap">Roadmap</a>
+        <a href="#/episode" data-page="episode" data-i18n="nav.episode">Эпизод</a>
+        <a href="#/contact" data-page="contact" data-i18n="nav.contact">Контакты</a>
+      </div>
+      <div class="controls">
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Theme">☀️</button>
+        <div class="lang" role="group" aria-label="Language">
+          <button id="lang-ru" class="active" onclick="setLang('ru')">RU</button>
+          <button id="lang-en" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ PAGE: HOME ============ -->
+<div class="page" id="page-home">
+
+  <div class="wrap">
+    <!-- banner with fox lives here, on the main page -->
+    <header class="hero">
+      <div class="hero-grid">
+        <div class="hero-text">
+          <div class="status"><span class="led"></span><span data-i18n="hero.status">анимирую на 60 FPS</span></div>
+          <h1 data-i18n="hero.h1">Я — <span class="fox">PixFox</span>!</h1>
+          <p class="tagline" data-i18n="hero.tagline">Просто лис с компьютером, кучей пикселей и слишком большим количеством идей.</p>
+          <p class="fps">$ whoami&nbsp;&nbsp;→&nbsp;&nbsp;🦊 Animation · Linux · Pixel Art</p>
+          <div class="cta">
+            <a class="btn btn-primary" href="https://github.com/pixfox-official" target="_blank" rel="noopener">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+              <span data-i18n="hero.btn1">Мой GitHub</span>
+            </a>
+            <a class="btn btn-ghost" href="#/projects" data-i18n="hero.btn2">Смотреть проекты →</a>
+          </div>
+        </div>
+
+        <div class="mascot" aria-hidden="true">
+          <!-- Kenney-style flat fox FACE, eyes follow the cursor -->
+          <svg viewBox="0 0 400 330" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="106,116 92,26 172,88" fill="#f0752a"/>
+            <polygon points="114,104 106,52 152,90" fill="#5a4468"/>
+            <polygon points="294,116 308,26 228,88" fill="#f0752a"/>
+            <polygon points="286,104 294,52 248,90" fill="#5a4468"/>
+            <path d="M52 170 Q200 112 348 170 Q352 272 200 310 Q48 272 52 170 Z" fill="#f0752a"/>
+            <path d="M88 250 Q200 226 312 250 Q262 310 200 310 Q138 310 88 250 Z" fill="#ffe0c2"/>
+            <g class="eye">
+              <g class="eye-blink" style="transform-origin:145px 188px">
+                <ellipse cx="145" cy="188" rx="25" ry="28" fill="#fff"/>
+                <g class="pupil">
+                  <circle cx="149" cy="192" r="11.5" fill="#2a2138"/>
+                  <circle cx="153" cy="187" r="4" fill="#fff"/>
+                </g>
+              </g>
+            </g>
+            <g class="eye">
+              <g class="eye-blink" style="transform-origin:255px 188px">
+                <ellipse cx="255" cy="188" rx="25" ry="28" fill="#fff"/>
+                <g class="pupil">
+                  <circle cx="259" cy="192" r="11.5" fill="#2a2138"/>
+                  <circle cx="263" cy="187" r="4" fill="#fff"/>
+                </g>
+              </g>
+            </g>
+            <polygon points="200,232 185,217 215,217" fill="#2a2138"/>
+            <path d="M200 234 Q192 250 177 246 M200 234 Q208 250 223 246" stroke="#2a2138" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <rect x="52" y="66" width="13" height="13" fill="#c98a12"/>
+            <rect x="336" y="90" width="11" height="11" fill="#7c5cff"/>
+            <rect x="356" y="62" width="9" height="9" fill="#c98a12" opacity=".65"/>
+            <rect x="40" y="120" width="9" height="9" fill="#7c5cff" opacity=".55"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <!-- marquee -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+
+  <div class="wrap">
+    <!-- ================= WHO I AM ================= -->
+    <section id="about">
+      <div class="eyebrow" data-i18n="ab.eyebrow">// кто я</div>
+      <h2><span class="tick">▸</span><span data-i18n="ab.h2">Кто я?</span></h2>
+      <div class="about">
+        <p data-i18n="ab.p1">Привет! Я <b>PixFox</b> — лис, который влюбился в анимацию и не смог остановиться. Всё началось с человечков из палочек: я рисовал кадр за кадром, и однажды они <b> ожили</b>. С тех пор я делаю stickman-анимации, рисую <b>пиксель-арт</b> в мультяшном стиле (особенно люблю стиль Kenney — flat, яркий, дружелюбный) и собираю собственные проекты.</p>
+        <p data-i18n="ab.p2">Мой компьютер не самый новый, зато на нём стоит <b>Arch Linux</b> — и воображение всё равно работает на 60 FPS. Я учусь программировать шаг за шагом: сейчас разбираюсь в <b>Tahoma2D</b>, смотрю исходники open-source программ и мечтаю однажды собрать что-то своё большое — например, мощный кроссплатформенный просмотрщик изображений и уютный дом для креативщиков.</p>
+        <p data-i18n="ab.p3">Ещё я учу <b>английский</b>, чтобы общаться с креативными людьми по всему миру, и недавно полез в <b>музыку</b> — потому что каждая хорошая анимация заслуживает саундтрек. Весной придумаю сценарий первого эпизода, а летом начну снимать эпизоды. Планов много, пикселей ещё больше. 🦊</p>
+
+        <div class="hobbies">
+          <div class="hobby">
+            <span class="ico">🎬</span>
+            <h3 data-i18n="hb1.t">Анимация</h3>
+            <p data-i18n="hb1.d">Stickman-сцены, Tahoma2D, покадровая магия</p>
+          </div>
+          <div class="hobby">
+            <span class="ico">🎨</span>
+            <h3 data-i18n="hb2.t">Пиксель-арт</h3>
+            <p data-i18n="hb2.d">Мультяшный flat-стиль в духе Kenney</p>
+          </div>
+          <div class="hobby">
+            <span class="ico">🎵</span>
+            <h3 data-i18n="hb3.t">Музыка</h3>
+            <p data-i18n="hb3.d">Саундтреки к своим анимациям, LMMS</p>
+          </div>
+          <div class="hobby">
+            <span class="ico">🐧</span>
+            <h3 data-i18n="hb4.t">Linux</h3>
+            <p data-i18n="hb4.d">Arch, btw. Открытый код и свобода</p>
+          </div>
+          <div class="hobby">
+            <span class="ico">💻</span>
+            <h3 data-i18n="hb5.t">Код</h3>
+            <p data-i18n="hb5.d">Haxe и HaxeFlixel в планах, сайты и идеи</p>
+          </div>
+        </div>
+
+        <div class="now">
+          <h3>⚡ <span data-i18n="now.h">Чем я занимаюсь сейчас</span></h3>
+          <ul>
+            <li><span class="ni">🇬🇧</span><span><b data-i18n="now.1a">Учу английский</b> — <span data-i18n="now.1b">чтобы смотреть туториалы без субтитров и дружить с аниматорами со всего мира.</span></span></li>
+            <li><span class="ni">🎹</span><span><b data-i18n="now.2a">Учусь музыке</b> — <span data-i18n="now.2b">осваиваю LMMS, чтобы писать музыку к будущим эпизодам.</span></span></li>
+            <li><span class="ni">📝</span><span><b data-i18n="now.3a">Готовлю сценарий</b> — <span data-i18n="now.3b">придумаю его весной, а летом начну производство эпизодов.</span></span></li>
+            <li><span class="ni">🌐</span><span><b data-i18n="now.4a">Делаю этот сайт</b> — <span data-i18n="now.4b">и вообще много экспериментирую с вебом и открытым кодом.</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ PAGE: PROJECTS ============ -->
+<div class="page" id="page-projects" hidden>
+  <div class="wrap">
+    <section>
+      <div class="eyebrow" data-i18n="proj.eyebrow">// избранное</div>
+      <h2><span class="tick">▸</span><span data-i18n="proj.h2">Проекты и вклад</span></h2>
+      <div class="cards">
+        <article class="card">
+          <h3>🎬 AniCraft</h3>
+          <p data-i18n="p1.body">Мой собственный взгляд на инструменты для анимации — придумай, собери кадр, повтори. Создан лисом, который обожает наблюдать, как всё движется.</p>
+          <div class="chiprow">
+            <span class="chip fox">ANIMATION</span>
+            <span class="chip" data-i18n="chip.tool">CREATIVE TOOL</span>
+          </div>
+          <a class="link" href="https://github.com/pixfox-official" target="_blank" rel="noopener" data-i18n="explore">Смотреть →</a>
+        </article>
+        <article class="card">
+          <h3>🧠 NeuronPulse</h3>
+          <p data-i18n="p2.body">Эксперименты на стыке нейронных вибраций и кода. QwQ — иногда здесь рождается наука.</p>
+          <div class="chiprow">
+            <span class="chip" data-i18n="chip.experiment">EXPERIMENT</span>
+            <span class="chip fox" data-i18n="chip.learning">LEARNING</span>
+          </div>
+          <a class="link" href="https://github.com/pixfox-official/NeuronPulse" target="_blank" rel="noopener" data-i18n="explore">Смотреть →</a>
+        </article>
+        <article class="card">
+          <h3>🎞 Tahoma2D (fork)</h3>
+          <p data-i18n="p3.body">Изучаю серьёзный 2D-софт для анимации и стоп-моушна — читаю исходники, правлю баги, учусь C++ методом осмоса.</p>
+          <div class="chiprow">
+            <span class="chip">FORK</span>
+            <span class="chip fox">C++ SOON™</span>
+          </div>
+          <a class="link" href="https://github.com/pixfox-official/tahoma2d" target="_blank" rel="noopener" data-i18n="explore">Смотреть →</a>
+        </article>
+        <article class="card">
+          <h3>🎵 LMMS (fork)</h3>
+          <p data-i18n="p4.body">Кроссплатформенный музыкальный софт. Потому что каждой хорошей анимации нужен саундтрек.</p>
+          <div class="chiprow">
+            <span class="chip">FORK</span>
+            <span class="chip">AUDIO</span>
+          </div>
+          <a class="link" href="https://github.com/pixfox-official/lmms" target="_blank" rel="noopener" data-i18n="explore">Смотреть →</a>
+        </article>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ PAGE: TOOLBOX ============ -->
+<div class="page" id="page-toolbox" hidden>
+  <div class="wrap">
+    <section>
+      <div class="eyebrow" data-i18n="tb.eyebrow">// экипировка</div>
+      <h2><span class="tick">▸</span><span data-i18n="tb.h2">Моя творческая мастерская</span></h2>
+      <div class="toolbox">
+        <div class="tool">
+          <h3 data-i18n="tb1">🎨 Анимация и арт</h3>
+          <ul>
+            <li>Tahoma2D</li><li>AniCraft</li><li class="hot">Pixel Art</li><li data-i18n="tb_item_stick">Stickman-анимация</li>
+          </ul>
+        </div>
+        <div class="tool">
+          <h3 data-i18n="tb2">🐧 Система и open source</h3>
+          <ul>
+            <li>Arch Linux</li><li>Open Source</li><li>Git &amp; GitHub</li>
+          </ul>
+        </div>
+        <div class="tool">
+          <h3 data-i18n="tb3">📖 Сейчас учусь</h3>
+          <ul>
+            <li data-i18n="tb_item_en">Английский</li><li data-i18n="tb_item_music">🎵 Музыка</li>
+          </ul>
+        </div>
+        <div class="tool">
+          <h3 data-i18n="tb4">🔭 Буду учить</h3>
+          <ul>
+            <li>Haxe</li><li>HaxeFlixel</li><li>C++</li><li data-i18n="tb_item_shader">Шейдеры?</li><li data-i18n="tb_item_who">Кто знает…</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ PAGE: ROADMAP ============ -->
+<div class="page" id="page-roadmap" hidden>
+  <div class="wrap">
+    <section>
+      <div class="eyebrow" data-i18n="rd.eyebrow">// журнал квестов</div>
+      <h2><span class="tick">▸</span><span data-i18n="rd.h2">Roadmap</span></h2>
+      <div class="timeline">
+        <div class="step done">
+          <h3><span data-i18n="s1.t">Влюбился в анимацию</span> <span class="badge done" data-i18n="b.done">ГОТОВО</span></h3>
+          <p data-i18n="s1.b">Человечки из палочек начали двигаться. Дороги назад больше не было.</p>
+        </div>
+        <div class="step done">
+          <h3><span data-i18n="s2.t">Перешёл на Linux</span> <span class="badge done" data-i18n="b.done">ГОТОВО</span></h3>
+          <p data-i18n="s2.b">Arch, btw. Старый ПК, огромное воображение — и больше не на кого винить синие экраны.</p>
+        </div>
+        <div class="step">
+          <h3><span data-i18n="s4.t">Прокачиваю английский</span> <span class="badge next"><span class="spin"></span><span data-i18n="b.next">В ПРОЦЕССЕ</span></span></h3>
+          <p data-i18n="s4.b">Чтобы лис мог говорить с креативными людьми по всему миру.</p>
+        </div>
+        <div class="step">
+          <h3><span data-i18n="s5.t">Учусь музыке</span> <span class="badge next"><span class="spin"></span><span data-i18n="b.next">В ПРОЦЕССЕ</span></span></h3>
+          <p data-i18n="s5.b">Звук — половина анимации. Осваиваю музыкальную сторону: LMMS уже в деле.</p>
+        </div>
+        <div class="step">
+          <h3><span data-i18n="s6.t">Придумать сценарий</span> <span class="badge plan" data-i18n="b.spring">ВЕСНА</span></h3>
+          <p data-i18n="s6.b">Сценарий пока живёт в голове — придумаю его весной, а потом начну production.</p>
+        </div>
+        <div class="step">
+          <h3><span data-i18n="s7.t">Снимать эпизоды</span> <span class="badge plan" data-i18n="b.summer">ЛЕТО</span></h3>
+          <p data-i18n="s7.b">Полнометражный план: сценарий → storyboard → аниматик → финал.</p>
+          <a class="link" href="#/episode" data-i18n="s7.link">Открыть страницу эпизода →</a>
+        </div>
+        <div class="step">
+          <h3><span data-i18n="s3.t">Осваиваю Haxe и HaxeFlixel</span> <span class="badge someday" data-i18n="b.after10">ПОСЛЕ 10-го ЭПИЗОДА</span></h3>
+          <p data-i18n="s3.b">Один компилятор на все платформы — десктоп, веб и дальше. Начну после десятого эпизода.</p>
+        </div>
+        <div class="step">
+          <h3><span data-i18n="s8.t">Выучить C++</span> <span class="badge someday" data-i18n="b.locked">КВЕСТ ЗАКРЫТ</span></h3>
+          <p data-i18n="s8.b">Чтобы читать исходники гигантов — Tahoma2D, LMMS — и, может быть, немного их менять.</p>
+        </div>
+        <div class="step">
+          <h3><span data-i18n="s9.t">Построить что-то дикое</span> <span class="badge someday" data-i18n="b.tbc">ПРОДОЛЖЕНИЕ СЛЕДУЕТ…</span></h3>
+          <p data-i18n="s9.b">Мощный кроссплатформенный просмотрщик изображений? Дом для создателей? Пиксели решат.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ PAGE: EPISODE ============ -->
+<div class="page" id="page-episode" hidden>
+  <div class="wrap">
+    <section>
+      <div class="eyebrow" data-i18n="ep.eyebrow">// пайплайн производства</div>
+      <h2><span class="tick">▸</span><span data-i18n="ep.h2">Создание эпизода</span></h2>
+      <p class="tagline" style="margin-bottom:36px" data-i18n="ep.intro">Сценарий придумаю весной, а производство эпизодов начнётся летом. Каждый эпизод проходит четыре стадии — от первой строчки сценария до финального рендера.</p>
+      <div class="pipeline">
+        <article class="stage">
+          <div class="num">01</div>
+          <h3 data-i18n="ep.s1.t">📝 Сценарий</h3>
+          <p data-i18n="ep.s1.b">Идея, сюжет, диалоги и покадровый план. Всё начинается с текста.</p>
+          <span class="badge plan" data-i18n="b.spring">ВЕСНА</span>
+        </article>
+        <article class="stage">
+          <div class="num">02</div>
+          <h3 data-i18n="ep.s2.t">🎬 Storyboard</h3>
+          <p data-i18n="ep.s2.b">Раскадровка: композиция кадров, ракурсы и движение по сценам.</p>
+          <span class="badge plan" data-i18n="b.summer">ЛЕТО</span>
+        </article>
+        <article class="stage">
+          <div class="num">03</div>
+          <h3 data-i18n="ep.s3.t">🎞 Аниматик</h3>
+          <p data-i18n="ep.s3.b">Черновая анимация в движении — тайминг, ритм и проверка сцены целиком.</p>
+          <span class="badge plan" data-i18n="b.summer">ЛЕТО</span>
+        </article>
+        <article class="stage">
+          <div class="num">04</div>
+          <h3 data-i18n="ep.s4.t">✨ Финал</h3>
+          <p data-i18n="ep.s4.b">Чистовые кадры, звук и финальный рендер. Эпизод готов увидеть мир.</p>
+          <span class="badge plan" data-i18n="b.summer">ЛЕТО</span>
+        </article>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ PAGE: CONTACT ============ -->
+<div class="page" id="page-contact" hidden>
+  <div class="wrap">
+    <section>
+      <div class="contact">
+        <h2><span class="tick">▸</span><span data-i18n="ct.h2">Свяжитесь со мной!</span></h2>
+        <p data-i18n="ct.p">Есть идея, хочешь сотрудничать или просто поздороваться? Я всегда рад креативным людям и обмену идеями! 🧡</p>
+        <a class="btn btn-primary" href="mailto:pixfox.official@proton.me">📧 pixfox.official@proton.me</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n="foot.a">Будь любопытным. Продолжай творить. 🦊</span><br>
+    <span data-i18n="foot.b">Сделано с 🧡 и подозрительным количеством пикселей · © 2026 PixFox</span>
+  </div>
+</footer>
+
+<script>
+  // ---------- i18n ----------
+  const I18N = {
+    ru: {
+      "doc.title": "PixFox — Анимация, Linux и пиксель-арт",
+      "nav.home": "Главная", "nav.projects": "Проекты", "nav.toolbox": "Инструменты", "nav.roadmap": "Roadmap", "nav.episode": "Эпизод", "nav.contact": "Контакты",
+      "hero.status": "анимирую на 60 FPS",
+      "hero.h1": "Я — <span class='fox'>PixFox</span>!",
+      "hero.tagline": "Просто лис с компьютером, кучей пикселей и слишком большим количеством идей.",
+      "hero.btn1": "Мой GitHub", "hero.btn2": "Смотреть проекты →",
+      "mq": "<span>✦ PIXEL ART</span> АНИМАЦИЯ <span>STICKMEN</span> LINUX <span>HAXE</span> OPEN SOURCE <span>МНОГО-МНОГО ПИКСЕЛЕЙ</span>",
+      "ab.eyebrow": "// кто я", "ab.h2": "Кто я?",
+      "ab.p1": "Привет! Я <b>PixFox</b> — лис, который влюбился в анимацию и не смог остановиться. Всё началось с человечков из палочек: я рисовал кадр за кадром, и однажды они <b>ожили</b>. С тех пор я делаю stickman-анимации, рисую <b>пиксель-арт</b> в мультяшном стиле (особенно люблю стиль Kenney — flat, яркий, дружелюбный) и собираю собственные проекты.",
+      "ab.p2": "Мой компьютер не самый новый, зато на нём стоит <b>Arch Linux</b> — и воображение всё равно работает на 60 FPS. Я учусь программировать шаг за шагом: сейчас разбираюсь в <b>Tahoma2D</b>, смотрю исходники open-source программ и мечтаю однажды собрать что-то своё большое — например, мощный кроссплатформенный просмотрщик изображений и уютный дом для креативщиков.",
+      "ab.p3": "Ещё я учу <b>английский</b>, чтобы общаться с креативными людьми по всему миру, и недавно полез в <b>музыку</b> — потому что каждая хорошая анимация заслуживает саундтрек. Весной придумаю сценарий первого эпизода, а летом начну снимать эпизоды. Планов много, пикселей ещё больше. 🦊",
+      "hb1.t": "Анимация", "hb1.d": "Stickman-сцены, Tahoma2D, покадровая магия",
+      "hb2.t": "Пиксель-арт", "hb2.d": "Мультяшный flat-стиль в духе Kenney",
+      "hb3.t": "Музыка", "hb3.d": "Саундтреки к своим анимациям, LMMS",
+      "hb4.t": "Linux", "hb4.d": "Arch, btw. Открытый код и свобода",
+      "hb5.t": "Код", "hb5.d": "Haxe и HaxeFlixel в планах, сайты и идеи",
+      "now.h": "Чем я занимаюсь сейчас",
+      "now.1a": "Учу английский", "now.1b": "чтобы смотреть туториалы без субтитров и дружить с аниматорами со всего мира.",
+      "now.2a": "Учусь музыке", "now.2b": "осваиваю LMMS, чтобы писать музыку к будущим эпизодам.",
+      "now.3a": "Готовлю сценарий", "now.3b": "придумаю его весной, а летом начну производство эпизодов.",
+      "now.4a": "Делаю этот сайт", "now.4b": "и вообще много экспериментирую с вебом и открытым кодом.",
+      "proj.eyebrow": "// избранное", "proj.h2": "Проекты и вклад",
+      "chip.tool": "CREATIVE TOOL", "chip.experiment": "EXPERIMENT", "chip.learning": "LEARNING",
+      "p1.body": "Мой собственный взгляд на инструменты для анимации — придумай, собери кадр, повтори. Создан лисом, который обожает наблюдать, как всё движется.",
+      "p2.body": "Эксперименты на стыке нейронных вибраций и кода. QwQ — иногда здесь рождается наука.",
+      "p3.body": "Изучаю серьёзный 2D-софт для анимации и стоп-моушна — читаю исходники, правлю баги, учусь C++ методом осмоса.",
+      "p4.body": "Кроссплатформенный музыкальный софт. Потому что каждой хорошей анимации нужен саундтрек.",
+      "explore": "Смотреть →",
+      "tb.eyebrow": "// экипировка", "tb.h2": "Моя творческая мастерская",
+      "tb1": "🎨 Анимация и арт", "tb2": "🐧 Система и open source", "tb3": "📖 Сейчас учусь", "tb4": "🔭 Буду учить",
+      "tb_item_stick": "Stickman-анимация", "tb_item_en": "Английский", "tb_item_music": "🎵 Музыка",
+      "tb_item_shader": "Шейдеры?", "tb_item_who": "Кто знает…",
+      "rd.eyebrow": "// журнал квестов", "rd.h2": "Roadmap",
+      "b.done": "ГОТОВО", "b.next": "В ПРОЦЕССЕ", "b.spring": "ВЕСНА", "b.summer": "ЛЕТО",
+      "b.after10": "ПОСЛЕ 10-го ЭПИЗОДА", "b.locked": "КВЕСТ ЗАКРЫТ", "b.tbc": "ПРОДОЛЖЕНИЕ СЛЕДУЕТ…",
+      "s1.t": "Влюбился в анимацию", "s1.b": "Человечки из палочек начали двигаться. Дороги назад больше не было.",
+      "s2.t": "Перешёл на Linux", "s2.b": "Arch, btw. Старый ПК, огромное воображение — и больше не на кого винить синие экраны.",
+      "s3.t": "Осваиваю Haxe и HaxeFlixel", "s3.b": "Один компилятор на все платформы — десктоп, веб и дальше. Начну после десятого эпизода.",
+      "s4.t": "Прокачиваю английский", "s4.b": "Чтобы лис мог говорить с креативными людьми по всему миру.",
+      "s5.t": "Учусь музыке", "s5.b": "Звук — половина анимации. Осваиваю музыкальную сторону: LMMS уже в деле.",
+      "s6.t": "Придумать сценарий", "s6.b": "Сценарий пока живёт в голове — придумаю его весной, а потом начну production.",
+      "s7.t": "Снимать эпизоды", "s7.b": "Полнометражный план: сценарий → storyboard → аниматик → финал.", "s7.link": "Открыть страницу эпизода →",
+      "s8.t": "Выучить C++", "s8.b": "Чтобы читать исходники гигантов — Tahoma2D, LMMS — и, может быть, немного их менять.",
+      "s9.t": "Построить что-то дикое", "s9.b": "Мощный кроссплатформенный просмотрщик изображений? Дом для создателей? Пиксели решат.",
+      "ct.h2": "Свяжитесь со мной!",
+      "ct.p": "Есть идея, хочешь сотрудничать или просто поздороваться? Я всегда рад креативным людям и обмену идеями! 🧡",
+      "ep.eyebrow": "// пайплайн производства", "ep.h2": "Создание эпизода",
+      "ep.intro": "Сценарий придумаю весной, а производство эпизодов начнётся летом. Каждый эпизод проходит четыре стадии — от первой строчки сценария до финального рендера.",
+      "ep.s1.t": "📝 Сценарий", "ep.s1.b": "Идея, сюжет, диалоги и покадровый план. Всё начинается с текста.",
+      "ep.s2.t": "🎬 Storyboard", "ep.s2.b": "Раскадровка: композиция кадров, ракурсы и движение по сценам.",
+      "ep.s3.t": "🎞 Аниматик", "ep.s3.b": "Черновая анимация в движении — тайминг, ритм и проверка сцены целиком.",
+      "ep.s4.t": "✨ Финал", "ep.s4.b": "Чистовые кадры, звук и финальный рендер. Эпизод готов увидеть мир.",
+      "foot.a": "Будь любопытным. Продолжай творить. 🦊",
+      "foot.b": "Сделано с 🧡 и подозрительным количеством пикселей · © 2026 PixFox"
+    },
+    en: {
+      "doc.title": "PixFox — Animation, Linux & Pixel Art",
+      "nav.home": "Home", "nav.projects": "Projects", "nav.toolbox": "Toolbox", "nav.roadmap": "Roadmap", "nav.episode": "Episode", "nav.contact": "Contact",
+      "hero.status": "currently animating at 60 FPS",
+      "hero.h1": "I am <span class='fox'>PixFox</span>!",
+      "hero.tagline": "Just a fox with a computer, a bunch of pixels, and too many ideas.",
+      "hero.btn1": "Visit GitHub", "hero.btn2": "See my projects →",
+      "mq": "<span>✦ PIXEL ART</span> ANIMATION <span>STICKMEN</span> LINUX <span>HAXE</span> OPEN SOURCE <span>SUSPICIOUS AMOUNT OF PIXELS</span>",
+      "ab.eyebrow": "// who am I", "ab.h2": "Who am I?",
+      "ab.p1": "Hi! I'm <b>PixFox</b> — a fox who fell in love with animation and couldn't stop. It all started with stickmen: I drew frame after frame, and one day they <b>came alive</b>. Since then I've been making stickman animations, drawing <b>pixel art</b> in a cartoon flat style (especially Kenney's style — flat, bright and friendly), and building my own projects.",
+      "ab.p2": "My computer isn't the newest, but it runs <b>Arch Linux</b> — and my imagination still works at 60 FPS. I'm learning to code step by step: right now I'm digging into <b>Tahoma2D</b>, reading open-source code, and dreaming of building something big of my own — like a powerful cross-platform image viewer and a cozy home for creators.",
+      "ab.p3": "I'm also learning <b>English</b> to talk to creative people all over the world, and recently jumped into <b>music</b> — because every good animation deserves a soundtrack. I'll come up with the script of my first episode in spring and start shooting episodes in summer. Lots of plans, even more pixels. 🦊",
+      "hb1.t": "Animation", "hb1.d": "Stickman scenes, Tahoma2D, frame-by-frame magic",
+      "hb2.t": "Pixel Art", "hb2.d": "Cartoon flat style inspired by Kenney",
+      "hb3.t": "Music", "hb3.d": "Soundtracks for my animations, LMMS",
+      "hb4.t": "Linux", "hb4.d": "Arch, btw. Open code and freedom",
+      "hb5.t": "Code", "hb5.d": "Haxe & HaxeFlixel on the roadmap, websites and ideas",
+      "now.h": "What I'm up to right now",
+      "now.1a": "Learning English", "now.1b": "to watch tutorials without subtitles and befriend animators worldwide.",
+      "now.2a": "Learning music", "now.2b": "mastering LMMS to write music for future episodes.",
+      "now.3a": "Preparing the script", "now.3b": "I'll come up with it in spring and start production in summer.",
+      "now.4a": "Building this site", "now.4b": "and experimenting a lot with the web and open source in general.",
+      "proj.eyebrow": "// featured work", "proj.h2": "Projects & Contributions",
+      "chip.tool": "CREATIVE TOOL", "chip.experiment": "EXPERIMENT", "chip.learning": "LEARNING",
+      "p1.body": "My own take on animation tooling — craft, frame, repeat. Built by a fox who loves watching things move.",
+      "p2.body": "Experiments at the edge of neural vibes and code. QwQ — sometimes science happens here.",
+      "p3.body": "Digging into a serious 2D & stop-motion animation suite — reading the source, fixing things, learning C++ by osmosis.",
+      "p4.body": "Cross-platform music production software. Because every good animation deserves a soundtrack.",
+      "explore": "Explore →",
+      "tb.eyebrow": "// gear equipped", "tb.h2": "My Creative Toolbox",
+      "tb1": "🎨 Animation & Art", "tb2": "🐧 System & Open Source", "tb3": "📖 Currently Learning", "tb4": "🔭 Future Learning",
+      "tb_item_stick": "Stickman Animation", "tb_item_en": "English", "tb_item_music": "🎵 Music",
+      "tb_item_shader": "Shaders?", "tb_item_who": "Who knows…",
+      "rd.eyebrow": "// the quest log", "rd.h2": "The Roadmap",
+      "b.done": "DONE", "b.next": "IN PROGRESS", "b.spring": "SPRING", "b.summer": "SUMMER",
+      "b.after10": "AFTER EPISODE 10", "b.locked": "QUEST LOCKED", "b.tbc": "TO BE CONTINUED…",
+      "s1.t": "Fell in love with animation", "s1.b": "The stickmen started moving. There was no turning back after that.",
+      "s2.t": "Switched to Linux", "s2.b": "Arch, btw. Old PC, big imagination — and no more blue screens to blame.",
+      "s3.t": "Mastering Haxe & HaxeFlixel", "s3.b": "One compiler to rule them all — desktop, web and beyond. Starting after the tenth episode.",
+      "s4.t": "Leveling up English", "s4.b": "So the fox can talk to creative people all over the world.",
+      "s5.t": "Learning music", "s5.b": "Sound is half of animation. Learning the musical side — LMMS is already in action.",
+      "s6.t": "Come up with the script", "s6.b": "The script lives in my head for now — I'll come up with it in spring, then start production.",
+      "s7.t": "Shoot the episodes", "s7.b": "The full plan: script → storyboard → animatic → final.", "s7.link": "Open the episode page →",
+      "s8.t": "Learn C++", "s8.b": "To read the giants' source code — Tahoma2D, LMMS — and maybe bend it a little.",
+      "s9.t": "Build something wild", "s9.b": "A powerful cross-platform image viewer? A home for creators? The pixels will decide.",
+      "ct.h2": "Let's Connect!",
+      "ct.p": "Have an idea, want to collaborate, or just want to say hello? I'm always happy to meet creative people and share ideas! 🧡",
+      "ep.eyebrow": "// production pipeline", "ep.h2": "Creating an Episode",
+      "ep.intro": "The script comes in spring, and episode production starts in summer. Every episode goes through four stages — from the first line of the script to the final render.",
+      "ep.s1.t": "📝 Script", "ep.s1.b": "Idea, plot, dialogue and a shot-by-shot plan. Everything starts with the text.",
+      "ep.s2.t": "🎬 Storyboard", "ep.s2.b": "Storyboarding: shot composition, angles and movement across scenes.",
+      "ep.s3.t": "🎞 Animatic", "ep.s3.b": "Rough animation in motion — timing, rhythm and checking the whole scene.",
+      "ep.s4.t": "✨ Final", "ep.s4.b": "Clean frames, sound and the final render. The episode is ready to see the world.",
+      "foot.a": "Stay curious. Keep creating. 🦊",
+      "foot.b": "Made with 🧡 and a suspicious amount of pixels · © 2026 PixFox"
+    }
+  };
+
+  function setLang(lang){
+    const d = I18N[lang];
+    document.querySelectorAll("[data-i18n]").forEach(el=>{
+      const k = el.getAttribute("data-i18n");
+      if(d[k] !== undefined) el.innerHTML = d[k];
+    });
+    const track = document.getElementById("marqueeTrack");
+    track.innerHTML = d.mq + d.mq; // duplicated for seamless loop
+    document.title = d["doc.title"];
+    document.documentElement.lang = lang;
+    document.getElementById("lang-ru").classList.toggle("active", lang==="ru");
+    document.getElementById("lang-en").classList.toggle("active", lang==="en");
+    try{ localStorage.setItem("pixfox-lang", lang); }catch(e){}
+  }
+
+  // ---------- theme ----------
+  function applyTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    document.getElementById("themeBtn").textContent = (t === "dark") ? "🌙" : "☀️";
+    try{ localStorage.setItem("pixfox-theme", t); }catch(e){}
+  }
+  function toggleTheme(){
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    applyTheme(cur === "dark" ? "light" : "dark");
+  }
+
+  // ---------- router: every tab is its own page ----------
+  const PAGES = ["home","projects","toolbox","roadmap","episode","contact"];
+  function currentPage(){
+    const h = location.hash.replace(/^#\//, "");
+    return PAGES.includes(h) ? h : "home";
+  }
+  function route(){
+    const cur = currentPage();
+    PAGES.forEach(p => {
+      document.getElementById("page-" + p).hidden = (p !== cur);
+    });
+    // highlight active tab
+    document.querySelectorAll("#navLinks a").forEach(a => {
+      a.classList.toggle("active", a.dataset.page === cur);
+    });
+    window.scrollTo(0, 0); // every page switch starts at the top
+  }
+  window.addEventListener("hashchange", route);
+
+  // ---------- floating pixel background ----------
+  (function(){
+    const holder = document.getElementById("pixels");
+    const colors = ["#f0752a","#c98a12","#7c5cff","#b39ddb"];
+    for(let i=0;i<26;i++){
+      const p = document.createElement("div");
+      p.className = "px";
+      const s = Math.random()<.4 ? 12 : 8;
+      p.style.width = s+"px"; p.style.height = s+"px";
+      p.style.left = (Math.random()*100)+"vw";
+      p.style.background = colors[i%colors.length];
+      const dur = 14+Math.random()*20;
+      p.style.animationDuration = dur+"s";
+      p.style.animationDelay = (-Math.random()*dur)+"s";
+      p.style.opacity = (0.08+Math.random()*0.16).toFixed(2);
+      holder.appendChild(p);
+    }
+  })();
+
+  // ---------- cat-like eye tracking ----------
+  (function(){
+    const MAX = 8; // max pupil shift in px
+    document.addEventListener("mousemove", (e) => {
+      document.querySelectorAll(".mascot .eye").forEach((eye) => {
+        const white = eye.querySelector("ellipse");
+        if(!white) return;
+        const r = white.getBoundingClientRect();
+        const cx = r.left + r.width/2;
+        const cy = r.top + r.height/2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const fx = (dx / dist) * MAX;
+        const fy = (dy / dist) * MAX;
+        const pupil = eye.querySelector(".pupil");
+        if(pupil) pupil.style.transform = `translate(${fx}px, ${fy}px)`;
+      });
+    }, {passive:true});
+  })();
+
+  // ---------- init ----------
+  let savedLang = "ru", savedTheme = "light";
+  try{
+    savedLang = localStorage.getItem("pixfox-lang") || "ru";
+    savedTheme = localStorage.getItem("pixfox-theme") || "light";
+  }catch(e){}
+  applyTheme(savedTheme);
+  setLang(savedLang);
+  route();
+</script>
+</body>
+</html>
