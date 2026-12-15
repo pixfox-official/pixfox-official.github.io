@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<title>Блог — PixFox</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="/favicon.ico" sizes="any"><title>Блог — PixFox</title>
 <meta name="description" content="Блог PixFox: заметки, анимация, видео и эксперименты.">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
@@ -13,38 +11,50 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Segoe UI",system-ui,sans-serif;transition:background .2s,color .2s}
 a{color:var(--fox)}.top{position:sticky;top:0;background:var(--nav);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:3}
 .nav{max-width:980px;margin:auto;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:850;font-size:1.15rem;text-decoration:none;color:var(--ink)}.brand span{color:var(--fox)}
-button,.back{border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:10px;cursor:pointer;text-decoration:none;font:inherit}
+.controls{display:flex;align-items:center;gap:7px}button,.back{border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:10px;cursor:pointer;text-decoration:none;font:inherit}
+.lang{display:flex;gap:3px;border:1px solid var(--border);border-radius:10px;padding:3px;background:var(--panel)}.lang button{border:0;background:transparent;padding:5px 9px;font:700 .75rem ui-monospace,monospace;color:var(--muted)}.lang button.active{background:var(--fox);color:white}
 .wrap{max-width:820px;margin:0 auto;padding:54px 22px 90px}.eyebrow{color:var(--fox);font:700 .78rem ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
 h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.1;margin:8px 0 12px;letter-spacing:-.04em}.intro{color:var(--muted);margin:0 0 30px}
 .post-list{display:grid;gap:14px}.post-card{display:block;padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--panel);text-decoration:none;color:var(--ink);transition:transform .18s,border-color .18s}.post-card:hover{transform:translateY(-3px);border-color:var(--fox)}.post-card h2{font-size:1.3rem;margin:0 0 5px}.date,.desc{color:var(--muted);font-size:.92rem}.desc{margin:8px 0 0}
 .article{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:clamp(20px,5vw,42px);overflow-wrap:anywhere}.article h1{font-size:clamp(2rem,5vw,3rem)}.article h2{margin:1.6em 0 .5em}.article img,.article video{max-width:100%;height:auto;border-radius:12px}.article iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}.article pre{overflow:auto;padding:16px;border-radius:12px;background:var(--bg)}.article code{font-family:ui-monospace,monospace}.article :not(pre)>code{background:var(--bg);padding:2px 5px;border-radius:5px}.article blockquote{border-left:4px solid var(--fox);margin:1.2em 0;padding:.2em 1em;color:var(--muted)}.article table{display:block;overflow:auto;border-collapse:collapse}.article td,.article th{border:1px solid var(--border);padding:8px 12px}.empty,.hint{padding:20px;border:1px dashed var(--border);border-radius:16px;color:var(--muted);background:var(--panel)}.hint{margin-top:26px}.hint code{color:var(--fox)}.hidden{display:none!important}.footer{color:var(--muted);font-size:.85rem;margin-top:42px}
-@media(max-width:600px){.wrap{padding-top:36px}.nav{padding:10px 16px}.article{padding:20px}}
-</style>
-</head>
+@media(max-width:600px){.wrap{padding-top:36px}.nav{padding:10px 12px}.article{padding:20px}.controls{gap:4px}button,.back{padding:7px 9px}}
+</style></head>
 <body>
-<div class="top"><div class="nav"><a class="brand" href="/">Pix<span>Fox</span> 🦊</a><div><a class="back" href="/">← На главную</a> <button id="theme" aria-label="Переключить тему">☀️</button></div></div></div>
+<div class="top"><div class="nav"><a class="brand" href="/">Pix<span>Fox</span> 🦊</a><div class="controls">
+<a class="back" id="homeLink" href="/">← На главную</a>
+<div class="lang" aria-label="Language"><button id="lang-ru" type="button">RU</button><button id="lang-en" type="button">EN</button></div>
+<button id="theme" aria-label="Toggle theme">☀️</button></div></div></div>
 <main class="wrap">
-<div id="listing">
-<div class="eyebrow">// заметки и творчество</div><h1>Блог PixFox</h1>
-<p class="intro">Мысли, эксперименты, анимация, видео и маленькие открытия.</p>
-<div id="posts" class="post-list"><div class="empty">Загружаю публикации…</div></div>
-<div class="hint"><b>Как добавить запись?</b><br>Создай файл <code>имя-записи.md</code> прямо в папке <code>blog/</code> репозитория. Добавь его в GitHub — запись появится здесь автоматически. В начале файла укажи заголовок и дату. <a href="/blog/guide.html">Открыть инструкцию и шаблон записи →</a></div>
-</div>
+<div id="listing"><div class="eyebrow" data-i18n="eyebrow">// заметки и творчество</div><h1 data-i18n="title">Блог PixFox</h1>
+<p class="intro" data-i18n="intro">Мысли, эксперименты, анимация, видео и маленькие открытия.</p>
+<div id="posts" class="post-list"><div class="empty" data-i18n="loading">Загружаю публикации…</div></div>
+<div class="hint"><b data-i18n="how">Как добавить запись?</b><br><span data-i18n="hint">Создай файл</span> <code>имя-записи.md</code> <span data-i18n="hint2">прямо в папке</span> <code>blog/</code> <span data-i18n="hint3">репозитория. Добавь его в GitHub — запись появится здесь автоматически. В начале файла укажи заголовок и дату.</span> <a id="guideLink" href="/blog/guide.html" data-i18n="guide">Открыть инструкцию и шаблон записи →</a></div></div>
 <article id="article" class="article hidden"></article>
-<div class="footer">Сделано с 🧡 и пикселями · PixFox</div>
-</main>
+<div class="footer" data-i18n="footer">Сделано с 🧡 и пикселями · PixFox</div></main>
 <script>
 const API="https://api.github.com/repos/pixfox-official/pixfox-official.github.io/contents/blog";
 const RAW="https://raw.githubusercontent.com/pixfox-official/pixfox-official.github.io/main/blog/";
-const params=new URLSearchParams(location.search);const wanted=params.get("post");
+const I18N={
+ru:{eyebrow:"// заметки и творчество",title:"Блог PixFox",intro:"Мысли, эксперименты, анимация, видео и маленькие открытия.",loading:"Загружаю публикации…",how:"Как добавить запись?",hint:"Создай файл",hint2:"прямо в папке",hint3:"репозитория. Добавь его в GitHub — запись появится здесь автоматически. В начале файла укажи заголовок и дату.",guide:"Открыть инструкцию и шаблон записи →",home:"← На главную",all:"← Все записи",empty:'Пока записей нет. Добавь первый файл <code>.md</code> в папку <code>blog/</code> — и он появится здесь. 🦊',error:"Не удалось загрузить блог. Проверь подключение к интернету и попробуй обновить страницу.",notFound:"Запись не найдена",fetchError:"Не удалось загрузить запись",footer:"Сделано с 🧡 и пикселями · PixFox"},
+en:{eyebrow:"// notes & creativity",title:"PixFox Blog",intro:"Thoughts, experiments, animation, videos, and little discoveries.",loading:"Loading posts…",how:"How do I add a post?",hint:"Create a file",hint2:"inside the",hint3:"folder in the repository. Add it to GitHub and the post will appear here automatically. Put a title and date at the beginning of the file.",guide:"Open the guide and post template →",home:"← Home",all:"← All posts",empty:'No posts yet. Add your first <code>.md</code> file to the <code>blog/</code> folder and it will appear here. 🦊',error:"Could not load the blog. Check your internet connection and refresh the page.",notFound:"Post not found",fetchError:"Could not load the post",footer:"Made with 🧡 and pixels · PixFox"}};
+let lang="ru", files=[], wanted=new URLSearchParams(location.search).get("post");
 const listing=document.getElementById("listing"),article=document.getElementById("article");
+function t(k){return I18N[lang][k]}
+function setLang(next){lang=next==="en"?"en":"ru";document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(el=>{el.innerHTML=t(el.dataset.i18n)});document.getElementById("homeLink").textContent=t("home");document.getElementById("lang-ru").classList.toggle("active",lang==="ru");document.getElementById("lang-en").classList.toggle("active",lang==="en");try{localStorage.setItem("pixfox-lang",lang)}catch(e){};if(files.length)render()}
+document.getElementById("lang-ru").onclick=()=>setLang("ru");document.getElementById("lang-en").onclick=()=>setLang("en");
 document.getElementById("theme").onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme!=="dark";d.dataset.theme=dark?"dark":"light";document.getElementById("theme").textContent=dark?"🌙":"☀️";try{localStorage.setItem("pixfox-theme",d.dataset.theme)}catch(e){}};
-try{const t=localStorage.getItem("pixfox-theme");if(t==="dark"){document.documentElement.dataset.theme="dark";document.getElementById("theme").textContent="🌙"}}catch(e){}
-function parsePost(raw,name){let meta={};let body=raw;if(raw.startsWith("---")){const end=raw.indexOf("\n---",3);if(end!==-1){raw.slice(3,end).trim().split("\n").forEach(line=>{const i=line.indexOf(":");if(i>0)meta[line.slice(0,i).trim()]=line.slice(i+1).trim().replace(/^['"]|['"]$/g,"")});body=raw.slice(end+4).trim()}}return{...meta,body,filename:name,title:meta.title||name.replace(/\.md$/,""),date:meta.date||"",description:meta.description||""}}
+try{const theme=localStorage.getItem("pixfox-theme");if(theme==="dark"){document.documentElement.dataset.theme="dark";document.getElementById("theme").textContent="🌙"}setLang(localStorage.getItem("pixfox-lang")||"ru")}catch(e){setLang("ru")}
+function baseName(name){return name.replace(/\.en\.md$/i,".md")}
+function parsePost(raw,name){let meta={},body=raw;if(raw.startsWith("---")){const end=raw.indexOf("\n---",3);if(end!==-1){raw.slice(3,end).trim().split("\n").forEach(line=>{const i=line.indexOf(":");if(i>0)meta[line.slice(0,i).trim()]=line.slice(i+1).trim().replace(/^['"]|['"]$/g,"")});body=raw.slice(end+4).trim()}}return{...meta,body,filename:name,title:meta.title||name.replace(/\.md$/,""),date:meta.date||"",description:meta.description||""}}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function load(){try{const response=await fetch(API);if(!response.ok)throw Error("GitHub API: "+response.status);const files=await response.json();const posts=files.filter(f=>f.type==="file"&&f.name.toLowerCase().endsWith(".md"));if(wanted){const file=posts.find(p=>p.name===wanted);if(!file)throw Error("Запись не найдена");const raw=await fetch(RAW+encodeURIComponent(file.name));if(!raw.ok)throw Error("Не удалось загрузить запись");const post=parsePost(await raw.text(),file.name);listing.classList.add("hidden");article.classList.remove("hidden");document.title=post.title+" — Блог PixFox";article.innerHTML='<a class="back" href="/blog/">← Все записи</a><p class="date" style="margin-top:24px">'+escapeHtml(post.date)+'</p><h1>'+escapeHtml(post.title)+'</h1>'+(post.description?'<p class="intro">'+escapeHtml(post.description)+'</p>':'')+'<div class="markdown">'+marked.parse(post.body,{gfm:true,breaks:true})+'</div>';return}
-if(!posts.length){document.getElementById("posts").innerHTML='<div class="empty">Пока записей нет. Добавь первый файл <code>.md</code> в папку <code>blog/</code> — и он появится здесь. 🦊</div>';return}
-const loaded=await Promise.all(posts.map(async f=>{try{const r=await fetch(RAW+encodeURIComponent(f.name));return r.ok?parsePost(await r.text(),f.name):null}catch(e){return null}}));const sorted=loaded.filter(Boolean).sort((a,b)=>(b.date||"").localeCompare(a.date||""));document.getElementById("posts").innerHTML=sorted.map(p=>'<a class="post-card" href="/blog/?post='+encodeURIComponent(p.filename)+'"><div class="date">'+escapeHtml(p.date)+'</div><h2>'+escapeHtml(p.title)+'</h2>'+(p.description?'<p class="desc">'+escapeHtml(p.description)+'</p>':'')+'</a>').join("")}catch(e){document.getElementById("posts").innerHTML='<div class="empty">Не удалось загрузить блог. Проверь подключение к интернету и попробуй обновить страницу.<br><small>'+escapeHtml(e.message)+'</small></div>'}}
+function chooseFile(base){return files.find(f=>f.name===(lang==="en"?base.replace(/\.md$/i,".en.md"):base))||files.find(f=>f.name===base)||files.find(f=>f.name===base.replace(/\.md$/i,".en.md"))}
+async function getPost(file){const r=await fetch(RAW+encodeURIComponent(file.name));if(!r.ok)throw Error(t("fetchError"));return parsePost(await r.text(),file.name)}
+async function render(){if(!files.length)return;const posts=files.filter(f=>f.name.toLowerCase().endsWith(".md")&&!f.name.toLowerCase().endsWith(".en.md"));if(wanted){const base=baseName(wanted);const file=chooseFile(base);if(!file){article.innerHTML='<a class="back" href="/blog/">'+t("all")+'</a><p>'+t("notFound")+'</p>';return}try{const post=await getPost(file);listing.classList.add("hidden");article.classList.remove("hidden");document.title=post.title+" — PixFox Blog";article.innerHTML='<a class="back" href="/blog/">'+t("all")+'</a><p class="date" style="margin-top:24px">'+escapeHtml(post.date)+'</p><h1>'+escapeHtml(post.title)+'</h1>'+(post.description?'<p class="intro">'+escapeHtml(post.description)+'</p>':'')+'<div class="markdown">'+marked.parse(post.body,{gfm:true,breaks:true})+'</div>'}catch(e){article.innerHTML='<a class="back" href="/blog/">'+t("all")+'</a><p>'+escapeHtml(e.message)+'</p>'}return}
+article.classList.add("hidden");listing.classList.remove("hidden");
+if(!posts.length){document.getElementById("posts").innerHTML='<div class="empty">'+t("empty")+'</div>';return}
+const loaded=await Promise.all(posts.map(async f=>{const chosen=chooseFile(f.name);try{return await getPost(chosen)}catch(e){return null}}));
+const sorted=loaded.filter(Boolean).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+document.getElementById("posts").innerHTML=sorted.map(p=>'<a class="post-card" href="/blog/?post='+encodeURIComponent(baseName(p.filename))+'"><div class="date">'+escapeHtml(p.date)+'</div><h2>'+escapeHtml(p.title)+'</h2>'+(p.description?'<p class="desc">'+escapeHtml(p.description)+'</p>':'')+'</a>').join("")}
+async function load(){try{const response=await fetch(API);if(!response.ok)throw Error("GitHub API: "+response.status);files=await response.json();await render()}catch(e){document.getElementById("posts").innerHTML='<div class="empty">'+t("error")+'<br><small>'+escapeHtml(e.message)+'</small></div>'}}
 load();
-</script>
-</body></html>
+</script></body></html>
