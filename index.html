@@ -988,7 +988,7 @@
   };
   function communityText(key){const lang=document.documentElement.lang==="en"?"en":"ru";return communityWords[lang][key]}
   function renderCommunityOffline(orbit){
-    orbit.innerHTML='<section class="community-offline"><div class="community-offline-art"><img src="/assets/pixfox-offline.webp" alt="PixFox smiling and holding a Linux laptop" width="220" height="211" loading="eager"></div><div class="community-offline-copy"><h3>'+communityText("offlineTitle")+'</h3><p>'+communityText("offlineText")+'</p><button class="community-retry" id="community-retry" type="button">'+communityText("retry")+'</button></div></section>';
+    orbit.innerHTML='<section class="community-offline"><div class="community-offline-art"><img src="/assets/pixfox-offline.png" alt="Sad PixFox holding a broken blue cable" width="220" height="211" loading="eager"></div><div class="community-offline-copy"><h3>'+communityText("offlineTitle")+'</h3><p>'+communityText("offlineText")+'</p><button class="community-retry" id="community-retry" type="button">'+communityText("retry")+'</button></div></section>';
     document.getElementById("community-retry").addEventListener("click",()=>loadGitHubCommunity());
   }
   async function loadGitHubCommunity(){
