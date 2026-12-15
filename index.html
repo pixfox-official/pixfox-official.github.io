@@ -1030,7 +1030,6 @@
       count.textContent=Number(profile.followers||0).toLocaleString();
       if(!Array.isArray(followers)||!followers.length){orbit.innerHTML='<div class="community-loader">'+(document.documentElement.lang==="en"?"The first supporters will appear here.":"Первые подписчики появятся здесь.")+'</div>'}
       else{
-        const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const slots=[["8%","18%"],["27%","62%"],["68%","14%"],["84%","61%"],["47%","5%"]];
         orbit.querySelectorAll(".community-loader").forEach(n=>n.remove());
         const fox=orbit.querySelector(".orbit-fox"),nodes=[];
