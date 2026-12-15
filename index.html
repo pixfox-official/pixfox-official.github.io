@@ -1080,8 +1080,8 @@
       }
     }catch(error){
       count.textContent="—";
-      if(error.name==="AbortError"||error instanceof TypeError)renderCommunityOffline(orbit);
-      else orbit.innerHTML='<div class="community-loader">'+communityText("error")+'</div>';
+      // Any GitHub API failure should show the Offline Fox, including HTTP 5xx/4xx responses.
+      renderCommunityOffline(orbit);
     }finally{clearTimeout(timeout)}
   }
 
