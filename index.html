@@ -1051,7 +1051,10 @@
       ])}finally{clearTimeout(timeout)}
       if(!profileResponse.ok||!followersResponse.ok)throw new Error("HTTP_"+(!profileResponse.ok?profileResponse.status:followersResponse.status));
       const profile=await profileResponse.json(),followers=await followersResponse.json();
-      count.textContent=Number(profile.followers||0).toLocaleString();
+      // Use the actual public follower list for small accounts to keep the counter in sync with visible profiles.
+      const listedCount=Array.isArray(followers)?followers.length:0;
+      const followerCount=listedCount<100?listedCount:Number(profile.followers||0);
+      count.textContent=followerCount.toLocaleString();
       const slots=[["8%","18%"],["27%","62%"],["68%","14%"],["84%","61%"],["47%","5%"]];
       const pool=Array.isArray(followers)?followers.slice():[];
       for(let n=pool.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[pool[n],pool[j]]=[pool[j],pool[n]]}
