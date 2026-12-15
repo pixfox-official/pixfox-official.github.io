@@ -9,7 +9,7 @@
 :root{--bg:#faf7f2;--panel:#fff;--ink:#2a2138;--muted:#6f6480;--fox:#f0752a;--accent:#7c5cff;--border:#e7ddcc;--nav:rgba(250,247,242,.9);--shadow:0 16px 36px rgba(42,33,56,.1)}
 [data-theme="dark"]{--bg:#17121f;--panel:#241c38;--ink:#f2ecff;--muted:#a89cc8;--accent:#9c83ff;--border:#332a52;--nav:rgba(23,18,31,.9);--shadow:0 16px 36px rgba(0,0,0,.35)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif;transition:background .25s,color .25s;overflow-x:hidden}
- .ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}.ambient::before,.ambient::after{content:"";position:absolute;width:380px;height:380px;border-radius:50%;filter:blur(65px);opacity:.19;animation:ambient-drift 18s ease-in-out infinite alternate}.ambient::before{background:#ff9a3d;top:-130px;left:-100px}.ambient::after{background:#8c6cff;right:-130px;bottom:-150px;animation-delay:-8s}.bubble{position:absolute;bottom:-90px;border-radius:50%;border:1px solid rgba(240,117,42,.2);background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(240,117,42,.06));box-shadow:inset 5px 5px 18px rgba(255,255,255,.16),0 8px 28px rgba(42,33,56,.04);animation:bubble-rise linear infinite}@keyframes ambient-drift{from{transform:translate3d(-20px,-10px,0) scale(.9)}to{transform:translate3d(70px,45px,0) scale(1.15)}}@keyframes bubble-rise{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}12%{opacity:.45}85%{opacity:.35}100%{transform:translate3d(35px,-115vh,0) rotate(180deg);opacity:0}}.top{position:sticky;top:0;background:var(--nav);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:3}
+ .ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}.px{position:absolute;bottom:-30px;border-radius:3px;animation:pixel-rise linear infinite;filter:blur(.2px)}@keyframes pixel-rise{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}12%{opacity:.2}85%{opacity:.16}100%{transform:translate3d(28px,-115vh,0) rotate(180deg);opacity:0}}.top{position:sticky;top:0;background:var(--nav);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:3}
 .nav{max-width:1050px;margin:auto;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{font-weight:850;font-size:1.15rem;text-decoration:none;color:var(--ink)}.brand span{color:var(--fox)}
 .controls{display:flex;gap:8px;align-items:center}.control,.back{border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:10px;text-decoration:none;font:inherit;cursor:pointer}
@@ -46,14 +46,59 @@ function setLang(next){lang=next;document.documentElement.lang=lang;document.que
 document.getElementById("lang").onclick=()=>setLang(lang==="ru"?"en":"ru");
 document.getElementById("theme").onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme!=="dark";d.dataset.theme=dark?"dark":"light";document.getElementById("theme").textContent=dark?"🌙":"☀️";try{localStorage.setItem("pixfox-theme",d.dataset.theme)}catch(e){}};
 try{if(localStorage.getItem("pixfox-theme")==="dark"){document.documentElement.dataset.theme="dark";document.getElementById("theme").textContent="🌙"}}catch(e){}
-async function loadFollowers(){if(loading||done)return;loading=true;more.disabled=true;status.textContent="";if(page===1)grid.innerHTML='<div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><p>'+words[lang].loading+'</p></div>';try{
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);let profileResponse,listResponse;try{[profileResponse,listResponse]=await Promise.all([fetch("https://api.github.com/users/pixfox-official",{signal:controller.signal}),fetch("https://api.github.com/users/pixfox-official/followers?per_page=100&page="+page,{signal:controller.signal})]);}finally{clearTimeout(timeout)}
- if(!profileResponse.ok||!listResponse.ok)throw Error("GitHub API");
- const profile=await profileResponse.json(),users=await listResponse.json();document.getElementById("count").textContent=Number(profile.followers||0).toLocaleString();
- if(!Array.isArray(users)||users.length===0){done=true;if(page===1)grid.innerHTML="";status.textContent=page===1?(lang==="ru"?"Пока здесь никого нет.":"No followers yet."):words[lang].end;more.hidden=true;return}
- grid.insertAdjacentHTML("beforeend",users.map((u,i)=>'<a class="user" style="animation-delay:'+Math.min(i,12)*35+'ms" href="'+u.html_url+'" target="_blank" rel="noopener" title="@'+u.login+'"><img class="avatar" src="'+u.avatar_url+'" alt="@'+u.login+'" loading="lazy"><span class="login">@'+u.login+'</span></a>').join(""));
- page++;more.hidden=users.length<100;if(users.length<100)done=true;
- if(done)status.textContent=words[lang].end;
- }catch(e){if(page===1)grid.innerHTML='<div class="loader"><p class="load-error">'+words[lang].error+'</p></div>';status.textContent=page>1?words[lang].error:"";more.hidden=page===1}finally{loading=false;more.disabled=false}}
-more.onclick=loadFollowers;(function(){const holder=document.getElementById("ambient");for(let i=0;i<13;i++){const bubble=document.createElement("span");bubble.className="bubble";const size=12+Math.random()*54;bubble.style.width=size+"px";bubble.style.height=size+"px";bubble.style.left=Math.random()*100+"%";bubble.style.animationDuration=(17+Math.random()*22)+"s";bubble.style.animationDelay=(-Math.random()*30)+"s";holder.appendChild(bubble)}})();setLang("ru");loadFollowers();
+const CACHE_KEY="pixfox-followers-cache-v1";
+function renderUsers(users){grid.innerHTML=users.map((u,i)=>'<a class="user" style="animation-delay:'+Math.min(i,12)*35+'ms" href="'+u.html_url+'" target="_blank" rel="noopener" title="@'+u.login+'"><img class="avatar" src="'+u.avatar_url+'" alt="@'+u.login+'" loading="lazy"><span class="login">@'+u.login+'</span></a>').join("");}
+function getCached(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null")}catch(e){return null}}
+function saveCached(profile,users){try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:Date.now(),followers:profile.followers,users}))}catch(e){}}
+async function loadFollowers(){
+ if(loading||done)return;
+ loading=true;more.disabled=true;status.textContent="";
+ const cached=page===1?getCached():null;
+ if(page===1&&cached&&Array.isArray(cached.users)){
+   document.getElementById("count").textContent=Number(cached.followers||0).toLocaleString();
+   renderUsers(cached.users);
+ }else if(page===1){
+   grid.innerHTML='<div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><p>'+words[lang].loading+'</p></div>';
+ }
+ try{
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+   let profileResponse,listResponse;
+   try{
+     [profileResponse,listResponse]=await Promise.all([
+       fetch("https://api.github.com/users/pixfox-official",{signal:controller.signal}),
+       fetch("https://api.github.com/users/pixfox-official/followers?per_page=100&page="+page,{signal:controller.signal})
+     ]);
+   }finally{clearTimeout(timeout)}
+   if(!profileResponse.ok||!listResponse.ok){
+     const failed=!profileResponse.ok?profileResponse:listResponse;
+     if(failed.status===403&&failed.headers.get("x-ratelimit-remaining")==="0"){
+       const reset=failed.headers.get("x-ratelimit-reset");
+       throw Error("RATE_LIMIT"+(reset?"|"+reset:""));
+     }
+     throw Error("HTTP_"+failed.status);
+   }
+   const profile=await profileResponse.json(),users=await listResponse.json();
+   document.getElementById("count").textContent=Number(profile.followers||0).toLocaleString();
+   if(!Array.isArray(users)||users.length===0){
+     done=true;if(page===1)grid.innerHTML="";
+     status.textContent=page===1?(lang==="ru"?"Пока здесь никого нет.":"No followers yet."):words[lang].end;
+     more.hidden=true;return;
+   }
+   renderUsers(users);if(page===1)saveCached(profile,users);
+   page++;more.hidden=users.length<100;if(users.length<100)done=true;
+   if(done)status.textContent=words[lang].end;
+ }catch(e){
+   const limited=String(e.message||"").startsWith("RATE_LIMIT");
+   const reset=limited?String(e.message).split("|")[1]:"";
+   let extra="";
+   if(reset){const date=new Date(Number(reset)*1000);extra=(lang==="ru"?" Примерно после ":" Try again after ")+date.toLocaleTimeString();}
+   const message=limited
+     ?(lang==="ru"?"GitHub временно ограничил количество запросов к API.":"GitHub has temporarily rate-limited API requests.")+extra
+     :(lang==="ru"?"Не удалось связаться с GitHub API. Проверь интернет и попробуй позже.":"Could not reach the GitHub API. Check your connection and try again later.");
+   if(!cached||page!==1)grid.innerHTML='<div class="loader"><p class="load-error">'+message+'</p></div>';
+   status.textContent=cached?(lang==="ru"?"Показаны ранее сохранённые подписчики.":"Showing previously cached followers."):message;
+   more.hidden=!cached;
+ }finally{loading=false;more.disabled=false}
+}
+more.onclick=loadFollowers;(function(){const holder=document.getElementById("ambient"),colors=["#f0752a","#c98a12","#7c5cff","#b39ddb"];for(let i=0;i<26;i++){const p=document.createElement("div");p.className="px";const size=Math.random()<.4?12:8;p.style.width=size+"px";p.style.height=size+"px";p.style.left=Math.random()*100+"vw";p.style.background=colors[i%colors.length];const duration=14+Math.random()*20;p.style.animationDuration=duration+"s";p.style.animationDelay=(-Math.random()*duration)+"s";p.style.opacity=(.08+Math.random()*.16).toFixed(2);holder.appendChild(p)}})();setLang("ru");loadFollowers();
 </script></body></html>
