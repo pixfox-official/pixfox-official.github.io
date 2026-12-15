@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>GitHub Followers — PixFox</title>
+<meta name="description" content="Сообщество PixFox на GitHub.">
+<style>
+:root{--bg:#faf7f2;--panel:#fff;--ink:#2a2138;--muted:#6f6480;--fox:#f0752a;--border:#e7ddcc;--nav:rgba(250,247,242,.9);--shadow:0 16px 36px rgba(42,33,56,.1)}
+[data-theme="dark"]{--bg:#17121f;--panel:#241c38;--ink:#f2ecff;--muted:#a89cc8;--border:#332a52;--nav:rgba(23,18,31,.9);--shadow:0 16px 36px rgba(0,0,0,.35)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif;transition:background .25s,color .25s}
+.top{position:sticky;top:0;background:var(--nav);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:3}
+.nav{max-width:1050px;margin:auto;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:850;font-size:1.15rem;text-decoration:none;color:var(--ink)}.brand span{color:var(--fox)}
+.controls{display:flex;gap:8px;align-items:center}.control,.back{border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:10px;text-decoration:none;font:inherit;cursor:pointer}
+.wrap{max-width:1050px;margin:auto;padding:54px 22px 90px}.eyebrow{color:var(--fox);font:700 .78rem ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.1;letter-spacing:-.04em;margin:10px 0}.intro{color:var(--muted);margin:0 0 28px}
+.summary{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px 22px;margin-bottom:24px}
+.summary strong{font:800 2rem ui-monospace,monospace;color:var(--fox)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:16px}
+.user{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 12px;background:var(--panel);border:1px solid var(--border);border-radius:18px;text-decoration:none;color:var(--ink);transition:transform .25s,border-color .25s,box-shadow .25s;animation:appear .5s both}
+.user:hover,.user:focus-visible{transform:translateY(-6px) rotate(-1deg) scale(1.025);border-color:var(--fox);box-shadow:var(--shadow)}
+.avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--border);transition:transform .3s}
+.user:hover .avatar{transform:scale(1.08) rotate(5deg)}
+.login{font-weight:700;overflow-wrap:anywhere;text-align:center}.status{color:var(--muted);margin:24px 0}.load-more{display:block;margin:26px auto 0;border:0;background:var(--fox);color:white;padding:12px 22px;border-radius:12px;font:700 1rem inherit;cursor:pointer}.load-more:disabled{opacity:.55;cursor:wait}
+@keyframes appear{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:520px){.nav{padding:10px 12px}.wrap{padding:36px 14px 70px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body>
+<div class="top"><div class="nav"><a class="brand" href="/">Pix<span>Fox</span> 🦊</a><div class="controls"><a class="back" href="/">← <span data-i18n="home">На главную</span></a><button class="control" id="theme" aria-label="Toggle theme">☀️</button><button class="control" id="lang">EN</button></div></div></div>
+<main class="wrap">
+<div class="eyebrow">// PixFox community</div><h1 data-i18n="title">Подписчики GitHub</h1>
+<p class="intro" data-i18n="intro">Люди, которые следят за PixFox на GitHub. Нажми на аватар, чтобы открыть профиль.</p>
+<div class="summary"><strong id="count">—</strong><span data-i18n="followers">подписчиков</span></div>
+<div class="grid" id="followers"><p class="status" data-i18n="loading">Загружаю подписчиков…</p></div>
+<p class="status" id="status" aria-live="polite"></p>
+<button class="load-more" id="more" type="button" hidden data-i18n="more">Загрузить ещё</button>
+</main>
+<script>
+const words={ru:{home:"На главную",title:"Подписчики GitHub",intro:"Люди, которые следят за PixFox на GitHub. Нажми на аватар, чтобы открыть профиль.",followers:"подписчиков",loading:"Загружаю подписчиков…",more:"Загрузить ещё",end:"Это все подписчики, которых удалось загрузить.",error:"Не удалось загрузить подписчиков. Попробуй обновить страницу."},en:{home:"Home",title:"GitHub Followers",intro:"People following PixFox on GitHub. Select an avatar to open their profile.",followers:"followers",loading:"Loading followers…",more:"Load more",end:"You've reached the end of the loaded followers.",error:"Could not load followers. Please refresh the page."}};
+let lang="ru",page=1,loading=false,done=false;
+const grid=document.getElementById("followers"),more=document.getElementById("more"),status=document.getElementById("status");
+function setLang(next){lang=next;document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=words[lang][el.dataset.i18n]);document.getElementById("lang").textContent=lang==="ru"?"EN":"RU"}
+document.getElementById("lang").onclick=()=>setLang(lang==="ru"?"en":"ru");
+document.getElementById("theme").onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme!=="dark";d.dataset.theme=dark?"dark":"light";document.getElementById("theme").textContent=dark?"🌙":"☀️";try{localStorage.setItem("pixfox-theme",d.dataset.theme)}catch(e){}};
+try{if(localStorage.getItem("pixfox-theme")==="dark"){document.documentElement.dataset.theme="dark";document.getElementById("theme").textContent="🌙"}}catch(e){}
+async function loadFollowers(){if(loading||done)return;loading=true;more.disabled=true;status.textContent="";try{
+ const [profileResponse,listResponse]=await Promise.all([fetch("https://api.github.com/users/pixfox-official"),fetch("https://api.github.com/users/pixfox-official/followers?per_page=100&page="+page)]);
+ if(!profileResponse.ok||!listResponse.ok)throw Error("GitHub API");
+ const profile=await profileResponse.json(),users=await listResponse.json();document.getElementById("count").textContent=Number(profile.followers||0).toLocaleString();
+ if(!Array.isArray(users)||users.length===0){done=true;if(page===1)grid.innerHTML="";status.textContent=page===1?(lang==="ru"?"Пока здесь никого нет.":"No followers yet."):words[lang].end;more.hidden=true;return}
+ grid.insertAdjacentHTML("beforeend",users.map((u,i)=>'<a class="user" style="animation-delay:'+Math.min(i,12)*35+'ms" href="'+u.html_url+'" target="_blank" rel="noopener" title="@'+u.login+'"><img class="avatar" src="'+u.avatar_url+'" alt="@'+u.login+'" loading="lazy"><span class="login">@'+u.login+'</span></a>').join(""));
+ page++;more.hidden=users.length<100;if(users.length<100)done=true;
+ if(done)status.textContent=words[lang].end;
+ }catch(e){status.textContent=words[lang].error;more.hidden=false}finally{loading=false;more.disabled=false}}
+more.onclick=loadFollowers;setLang("ru");loadFollowers();
+</script></body></html>
