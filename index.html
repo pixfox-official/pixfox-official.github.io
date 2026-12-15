@@ -278,21 +278,19 @@
   .follower-count{display:flex;align-items:baseline;gap:10px;color:var(--muted)}
   .follower-count strong{font:850 clamp(2.2rem,5vw,3.2rem)/1 var(--mono,Consolas,monospace);letter-spacing:-.06em;color:var(--fox);font-variant-numeric:tabular-nums}
   .community-note{color:var(--muted);font-size:.9rem;margin-top:12px}
-  .community-members{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:8px 0 4px}
-  .member-card{min-width:0;display:flex;align-items:center;gap:11px;padding:12px;background:var(--bg2);border:1px solid var(--panel-border);border-radius:16px;text-decoration:none;color:var(--ink);transition:transform .2s,border-color .2s,box-shadow .2s;animation:member-appear .35s both}
-  .member-card:hover,.member-card:focus-visible{transform:translateY(-3px);border-color:var(--fox);box-shadow:var(--hover-shadow);outline:none}
-  .member-avatar-wrap{width:48px;height:48px;flex:0 0 48px;padding:2px;border-radius:15px;background:linear-gradient(145deg,#ffb36c,#f0752a 55%,#8a70e8);box-shadow:0 5px 14px rgba(240,117,42,.15)}
-  .member-avatar{display:block;width:100%;height:100%;border-radius:13px;object-fit:cover;background:var(--panel)}
-  .member-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
-  .member-login{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.88rem;font-weight:760;letter-spacing:-.02em}
-  .member-label{font-size:.72rem;color:var(--muted)}
-  .member-arrow{margin-left:auto;flex:0 0 auto;color:var(--muted);font-size:.95rem;transition:transform .2s,color .2s}
-  .member-card:hover .member-arrow{transform:translate(2px,-2px);color:var(--fox)}
-  .community-loader{grid-column:1/-1;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;color:var(--muted);font-size:.88rem}
+  .community-orbit{position:relative;min-height:220px;margin:8px 0 4px;border:1px solid var(--panel-border);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 18% 50%,rgba(240,117,42,.12),transparent 48%),radial-gradient(ellipse at 82% 45%,rgba(124,92,255,.13),transparent 48%),var(--bg2)}
+  .community-orbit:before,.community-orbit:after{content:"";position:absolute;border-radius:50%;filter:blur(28px);pointer-events:none;animation:community-glow 12s ease-in-out infinite alternate}
+  .community-orbit:before{width:145px;height:145px;left:8%;top:18%;background:rgba(240,117,42,.13)}
+  .community-orbit:after{width:155px;height:155px;right:8%;top:12%;background:rgba(124,92,255,.13);animation-delay:-5s}
+  @keyframes community-glow{from{transform:translate3d(-8px,5px,0) scale(.9)}to{transform:translate3d(15px,-9px,0) scale(1.12)}}
+  .orbit-avatar{position:absolute;left:var(--x);top:var(--y);width:clamp(48px,6vw,68px);height:clamp(48px,6vw,68px);display:block;border-radius:50%;padding:3px;background:linear-gradient(145deg,#ffb36c,#f0752a 55%,#8a70e8);box-shadow:0 8px 22px rgba(42,33,56,.17),0 0 0 1px var(--panel-border);animation:follower-orbit var(--duration,6s) ease-in-out infinite;animation-delay:var(--delay,0s);transition:box-shadow .25s,scale .25s;z-index:1}
+  .orbit-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;border:2px solid var(--panel)}
+  .orbit-avatar:hover,.orbit-avatar:focus-visible{z-index:4;scale:1.12;box-shadow:0 0 0 3px var(--fox),0 14px 28px rgba(240,117,42,.25);outline:none}
+  @keyframes follower-orbit{0%,100%{translate:0 2px;rotate:-5deg}25%{translate:3px -8px;rotate:2deg}50%{translate:0 -15px;rotate:5deg}75%{translate:-3px -6px;rotate:-1deg}}
+  .community-loader{width:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;color:var(--muted);font-size:.88rem}
   .community-spinner{width:30px;height:30px;border:3px solid var(--panel-border);border-top-color:var(--fox);border-right-color:var(--accent);border-radius:50%;animation:community-spin .8s linear infinite}
   @keyframes community-spin{to{transform:rotate(360deg)}}
-  @keyframes member-appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-  .community-offline{grid-column:1/-1;display:grid;grid-template-columns:minmax(150px,.75fr) 1.25fr;align-items:center;gap:20px;min-height:260px;padding:22px;border:1px solid var(--panel-border);border-radius:20px;background:radial-gradient(circle at 18% 45%,rgba(240,117,42,.13),transparent 42%),radial-gradient(circle at 85% 20%,rgba(124,92,255,.12),transparent 38%),var(--bg2)}
+  .community-offline{position:relative;z-index:2;display:grid;grid-template-columns:minmax(150px,.75fr) 1.25fr;align-items:center;gap:20px;min-height:260px;padding:22px;border:1px solid var(--panel-border);border-radius:20px;background:radial-gradient(circle at 18% 45%,rgba(240,117,42,.13),transparent 42%),radial-gradient(circle at 85% 20%,rgba(124,92,255,.12),transparent 38%),var(--bg2)}
   .community-offline-art{width:100%;max-width:205px;margin:auto;filter:drop-shadow(0 16px 16px rgba(42,33,56,.16))}
   .community-offline-copy h3{font-size:1.35rem;letter-spacing:-.03em;margin:0 0 7px}
   .community-offline-copy p{color:var(--muted);font-size:.9rem;margin:0 0 15px}
@@ -300,9 +298,8 @@
   .community-retry:hover{transform:translateY(-2px);box-shadow:0 9px 18px rgba(240,117,42,.24)}
   .community-link{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:22px;color:var(--fox);font-weight:750;text-decoration:none}
   .community-link:hover{text-decoration:underline}
-  @media(max-width:900px){.community-members{grid-template-columns:repeat(2,minmax(0,1fr))}.member-card:last-child:nth-child(odd){grid-column:1/-1}}
-  @media(max-width:620px){.community-offline{grid-template-columns:1fr;text-align:center;padding:20px 16px;gap:6px}.community-offline-art{max-width:170px}.community-offline-copy h3{font-size:1.2rem}}
-  @media(prefers-reduced-motion:reduce){.member-card,.community-spinner{animation:none!important;transition:none!important}}
+  @media(max-width:620px){.community-orbit{min-height:190px}.community-offline{grid-template-columns:1fr;text-align:center;padding:20px 16px;gap:6px}.community-offline-art{max-width:170px}.community-offline-copy h3{font-size:1.2rem}}
+  @media(prefers-reduced-motion:reduce){.orbit-avatar,.community-orbit:before,.community-orbit:after,.community-spinner{animation:none!important;transition:none!important}}
   /* ---------- toolbox ---------- */
   .toolbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
   .tool{
@@ -557,7 +554,7 @@
           </div>
           <a class="btn btn-ghost" href="https://github.com/pixfox-official" target="_blank" rel="noopener" data-i18n="community.github">Открыть GitHub ↗</a>
         </div>
-        <div class="community-members" id="github-follower-avatars" aria-label="Подписчики GitHub">
+        <div class="community-orbit" id="github-follower-avatars" aria-label="Плавающие круглые аватары подписчиков GitHub">
           <div class="community-loader" role="status"><span class="community-spinner" aria-hidden="true"></span><span data-i18n="community.loading">Загружаю подписчиков…</span></div>
         </div>
         <a class="community-link" href="/followers.html" data-i18n="community.all">Посмотреть всех подписчиков →</a>
@@ -1028,14 +1025,12 @@
 
   // ---------- GitHub community ----------
   const communityWords={
-    ru:{loading:"Загружаю подписчиков…",profile:"Открыть профиль",offlineTitle:"Кажется, связь потерялась",offlineText:"Не получается связаться с GitHub. Проверь подключение к интернету и попробуй ещё раз.",retry:"Попробовать снова",empty:"Первые подписчики появятся здесь.",error:"GitHub временно не отвечает. Попробуй позже."},
-    en:{loading:"Loading followers…",profile:"Open profile",offlineTitle:"Looks like we lost connection",offlineText:"We couldn't reach GitHub. Check your internet connection and try again.",retry:"Try again",empty:"The first supporters will appear here.",error:"GitHub is temporarily unavailable. Please try again later."}
+    ru:{loading:"Загружаю аватары…",profile:"Открыть профиль",offlineTitle:"Кажется, связь потерялась",offlineText:"Не получается связаться с GitHub. Проверь подключение к интернету и попробуй ещё раз.",retry:"Попробовать снова",empty:"Первые подписчики появятся здесь.",error:"GitHub временно не отвечает. Попробуй позже."},
+    en:{loading:"Loading avatars…",profile:"Open profile",offlineTitle:"Looks like we lost connection",offlineText:"We couldn't reach GitHub. Check your internet connection and try again.",retry:"Try again",empty:"The first supporters will appear here.",error:"GitHub is temporarily unavailable. Please try again later."}
   };
   function communityText(key){const lang=document.documentElement.lang==="en"?"en":"ru";return communityWords[lang][key]}
   function renderCommunityOffline(orbit){
-    orbit.innerHTML='<section class="community-offline">'+
-      '<div class="community-offline-art">'+'<svg class="offline-art" viewBox="0 0 320 300" role="img" aria-label="Cute orange fox mascot holding a disconnected cable"><defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc27b"/><stop offset=".42" stop-color="#ff913b"/><stop offset="1" stop-color="#c94e18"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff4df"/><stop offset="1" stop-color="#e9c9a4"/></linearGradient><linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b88f5"/><stop offset="1" stop-color="#5140a5"/></linearGradient><filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="7"/></filter></defs><ellipse cx="160" cy="275" rx="91" ry="15" fill="#30243a" opacity=".16" filter="url(#shadow)"/><path d="M94 117 65 27Q63 15 76 22l72 52 29-1 69-51q14-9 13 7l-19 92Z" fill="#b94c20" stroke="#963b1b" stroke-width="3"/><path d="m83 89-9-47 47 34Z M235 88l12-47-47 34Z" fill="#f6c0a0"/><path d="M93 107Q94 65 160 62q66 3 67 45l13 68q-1 72-80 83-79-11-80-83Z" fill="url(#fur)" stroke="#b84c20" stroke-width="3"/><path d="M98 145Q112 105 160 105t62 40q-9 59-62 66-53-7-62-66Z" fill="url(#cream)"/><ellipse cx="130" cy="142" rx="9" ry="13" fill="#33263b"/><ellipse cx="190" cy="142" rx="9" ry="13" fill="#33263b"/><circle cx="127" cy="137" r="3" fill="#fff"/><circle cx="187" cy="137" r="3" fill="#fff"/><path d="m150 164 10-7 10 7-10 9Z" fill="#553448"/><path d="M160 173q-9 13-20 5m20-5q9 13 20 5" fill="none" stroke="#68404a" stroke-width="3" stroke-linecap="round"/><path d="M116 204q44 19 88 0l26 60q-70 36-140 0Z" fill="url(#shirt)" stroke="#40347f" stroke-width="3"/><path d="M94 202q-27 21-33 44l22 12 31-34m111-22q27 21 33 44l-22 12-31-34" fill="none" stroke="url(#fur)" stroke-width="22" stroke-linecap="round"/><path d="M49 246c-27-9-27-36-8-48 15-9 31 2 29 18-2 12-14 14-20 7" fill="none" stroke="#6d58c7" stroke-width="7" stroke-linecap="round"/><path d="M48 203q-9-10-17-1l-8 10 17 11" fill="none" stroke="#6d58c7" stroke-width="6" stroke-linecap="round"/><path d="M44 211l-12-3m11 10-12 4" stroke="#d8ceff" stroke-width="3" stroke-linecap="round"/><path d="M256 238q25-12 20-34" fill="none" stroke="#6d58c7" stroke-width="7" stroke-linecap="round"/><rect x="267" y="188" width="24" height="22" rx="5" fill="#8d78ed" stroke="#5140a5" stroke-width="3" transform="rotate(12 279 199)"/><path d="M274 190v9m9-8v9" stroke="#eeeaff" stroke-width="3" stroke-linecap="round"/><path d="M99 93q18-25 43-26" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="12" stroke-linecap="round"/><path d="M225 89q18 28 13 51" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="8" stroke-linecap="round"/></svg>'+'</div>'+
-      '<div class="community-offline-copy"><h3>'+communityText("offlineTitle")+'</h3><p>'+communityText("offlineText")+'</p><button class="community-retry" id="community-retry" type="button">'+communityText("retry")+'</button></div></section>';
+    orbit.innerHTML='<section class="community-offline"><div class="community-offline-art">'+'<svg class="offline-art" viewBox="0 0 320 300" role="img" aria-label="Cute orange fox mascot holding a disconnected cable"><defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc27b"/><stop offset=".42" stop-color="#ff913b"/><stop offset="1" stop-color="#c94e18"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff4df"/><stop offset="1" stop-color="#e9c9a4"/></linearGradient><linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b88f5"/><stop offset="1" stop-color="#5140a5"/></linearGradient><filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="7"/></filter></defs><ellipse cx="160" cy="275" rx="91" ry="15" fill="#30243a" opacity=".16" filter="url(#shadow)"/><path d="M94 117 65 27Q63 15 76 22l72 52 29-1 69-51q14-9 13 7l-19 92Z" fill="#b94c20" stroke="#963b1b" stroke-width="3"/><path d="m83 89-9-47 47 34Z M235 88l12-47-47 34Z" fill="#f6c0a0"/><path d="M93 107Q94 65 160 62q66 3 67 45l13 68q-1 72-80 83-79-11-80-83Z" fill="url(#fur)" stroke="#b84c20" stroke-width="3"/><path d="M98 145Q112 105 160 105t62 40q-9 59-62 66-53-7-62-66Z" fill="url(#cream)"/><ellipse cx="130" cy="142" rx="9" ry="13" fill="#33263b"/><ellipse cx="190" cy="142" rx="9" ry="13" fill="#33263b"/><circle cx="127" cy="137" r="3" fill="#fff"/><circle cx="187" cy="137" r="3" fill="#fff"/><path d="m150 164 10-7 10 7-10 9Z" fill="#553448"/><path d="M160 173q-9 13-20 5m20-5q9 13 20 5" fill="none" stroke="#68404a" stroke-width="3" stroke-linecap="round"/><path d="M116 204q44 19 88 0l26 60q-70 36-140 0Z" fill="url(#shirt)" stroke="#40347f" stroke-width="3"/><path d="M94 202q-27 21-33 44l22 12 31-34m111-22q27 21 33 44l-22 12-31-34" fill="none" stroke="url(#fur)" stroke-width="22" stroke-linecap="round"/><path d="M49 246c-27-9-27-36-8-48 15-9 31 2 29 18-2 12-14 14-20 7" fill="none" stroke="#6d58c7" stroke-width="7" stroke-linecap="round"/><path d="M48 203q-9-10-17-1l-8 10 17 11" fill="none" stroke="#6d58c7" stroke-width="6" stroke-linecap="round"/><path d="M44 211l-12-3m11 10-12 4" stroke="#d8ceff" stroke-width="3" stroke-linecap="round"/><path d="M256 238q25-12 20-34" fill="none" stroke="#6d58c7" stroke-width="7" stroke-linecap="round"/><rect x="267" y="188" width="24" height="22" rx="5" fill="#8d78ed" stroke="#5140a5" stroke-width="3" transform="rotate(12 279 199)"/><path d="M274 190v9m9-8v9" stroke="#eeeaff" stroke-width="3" stroke-linecap="round"/><path d="M99 93q18-25 43-26" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="12" stroke-linecap="round"/><path d="M225 89q18 28 13 51" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="8" stroke-linecap="round"/></svg>'+'</div><div class="community-offline-copy"><h3>'+communityText("offlineTitle")+'</h3><p>'+communityText("offlineText")+'</p><button class="community-retry" id="community-retry" type="button">'+communityText("retry")+'</button></div></section>';
     document.getElementById("community-retry").addEventListener("click",()=>loadGitHubCommunity());
   }
   async function loadGitHubCommunity(){
@@ -1054,26 +1049,20 @@
       if(!profileResponse.ok||!followersResponse.ok)throw new Error("HTTP_"+(!profileResponse.ok?profileResponse.status:followersResponse.status));
       const profile=await profileResponse.json(),followers=await followersResponse.json();
       count.textContent=Number(profile.followers||0).toLocaleString();
-      if(!Array.isArray(followers)||!followers.length){
-        orbit.innerHTML='<div class="community-loader">'+communityText("empty")+'</div>';
-        return;
-      }
+      if(!Array.isArray(followers)||!followers.length){orbit.innerHTML='<div class="community-loader">'+communityText("empty")+'</div>';return}
+      const slots=[["8%","18%"],["27%","62%"],["68%","14%"],["84%","61%"],["47%","5%"]];
       const pool=followers.slice();
       for(let n=pool.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[pool[n],pool[j]]=[pool[j],pool[n]]}
       orbit.innerHTML="";
       pool.slice(0,5).forEach((user,i)=>{
-        const a=document.createElement("a"),avatarWrap=document.createElement("span"),img=document.createElement("img"),copy=document.createElement("span"),login=document.createElement("span"),label=document.createElement("span"),arrow=document.createElement("span");
-        const username=String(user.login||"");
-        a.className="member-card";a.href=user.html_url;a.target="_blank";a.rel="noopener";a.style.animationDelay=(i*55)+"ms";a.setAttribute("aria-label","@"+username+" — "+communityText("profile"));
-        avatarWrap.className="member-avatar-wrap";img.className="member-avatar";img.src=user.avatar_url;img.alt="@"+username;img.loading="lazy";avatarWrap.appendChild(img);
-        copy.className="member-copy";login.className="member-login";login.textContent="@"+username;label.className="member-label";label.textContent=communityText("profile");copy.append(login,label);
-        arrow.className="member-arrow";arrow.setAttribute("aria-hidden","true");arrow.textContent="↗";
-        a.append(avatarWrap,copy,arrow);orbit.appendChild(a);
+        const a=document.createElement("a"),img=document.createElement("img"),username=String(user.login||"");
+        a.className="orbit-avatar";a.style.setProperty("--x",slots[i][0]);a.style.setProperty("--y",slots[i][1]);a.style.setProperty("--duration",(5.2+i*.55)+"s");a.style.setProperty("--delay",(-i*.8)+"s");
+        a.href=user.html_url;a.target="_blank";a.rel="noopener";a.title="@"+username;a.setAttribute("aria-label","@"+username+" — "+communityText("profile"));
+        img.src=user.avatar_url;img.alt="@"+username;img.loading="lazy";a.appendChild(img);orbit.appendChild(a);
       });
     }catch(error){
       count.textContent="—";
-      const networkFailure=error.name==="AbortError"||error instanceof TypeError;
-      if(networkFailure)renderCommunityOffline(orbit);
+      if(error.name==="AbortError"||error instanceof TypeError)renderCommunityOffline(orbit);
       else orbit.innerHTML='<div class="community-loader">'+communityText("error")+'</div>';
     }finally{clearTimeout(timeout)}
   }
