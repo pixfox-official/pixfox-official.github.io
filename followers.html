@@ -15,8 +15,12 @@
 .controls{display:flex;gap:8px;align-items:center}.control,.back{border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:10px;text-decoration:none;font:inherit;cursor:pointer}
  .wrap{position:relative;z-index:1;max-width:1050px;margin:auto;padding:54px 22px 90px}.eyebrow{color:var(--fox);font:700 .78rem ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
 h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.1;letter-spacing:-.04em;margin:10px 0}.intro{color:var(--muted);margin:0 0 28px}
-.summary{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px 22px;margin-bottom:24px}
-.summary strong{font:800 2rem ui-monospace,monospace;color:var(--fox)}
+.summary{position:relative;display:flex;align-items:center;gap:17px;max-width:390px;min-height:112px;padding:20px 24px;margin:0 0 26px;overflow:hidden;background:linear-gradient(135deg,rgba(255,154,61,.14),rgba(124,92,255,.12)),var(--panel);border:1px solid var(--border);border-radius:22px;box-shadow:0 14px 36px rgba(42,33,56,.08)}
+.summary::after{content:"";position:absolute;width:130px;height:130px;right:-42px;top:-62px;border-radius:50%;background:linear-gradient(135deg,rgba(240,117,42,.2),rgba(124,92,255,.18));filter:blur(5px);pointer-events:none}
+.count-icon{width:54px;height:54px;display:grid;place-items:center;flex:0 0 54px;border-radius:17px;background:linear-gradient(145deg,#ff9a3d,#f0752a 58%,#7657d5);color:white;font-size:1.55rem;box-shadow:0 8px 20px rgba(240,117,42,.24)}
+.count-copy{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+.summary strong{font:850 clamp(2rem,5vw,2.55rem)/1 ui-monospace,monospace;letter-spacing:-.06em;color:var(--ink);font-variant-numeric:tabular-nums}
+.summary span{font-size:.88rem;color:var(--muted);font-weight:650;letter-spacing:.02em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px;min-height:190px;align-content:start}
 .user{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 12px;background:var(--panel);border:1px solid var(--border);border-radius:18px;text-decoration:none;color:var(--ink);transition:transform .25s,border-color .25s,box-shadow .25s;animation:appear .5s both,avatar-float 5.8s ease-in-out infinite;will-change:transform}
 .user:hover,.user:focus-visible{transform:translateY(-6px) rotate(-1deg) scale(1.025);border-color:var(--fox);box-shadow:var(--shadow)}
@@ -33,7 +37,7 @@ h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.1;letter-spacing:-.04em;marg
 <main class="wrap">
 <div class="eyebrow">// PixFox community</div><h1 data-i18n="title">Подписчики GitHub</h1>
 <p class="intro" data-i18n="intro">Люди, которые следят за PixFox на GitHub. Нажми на аватар, чтобы открыть профиль.</p>
-<div class="summary"><strong id="count">—</strong><span data-i18n="followers">подписчиков</span></div>
+<div class="summary" aria-live="polite"><span class="count-icon" aria-hidden="true">👥</span><div class="count-copy"><strong id="count">—</strong><span data-i18n="followers">подписчиков</span></div></div>
 <div class="grid" id="followers"><div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><p data-i18n="loading">Загружаю подписчиков…</p></div></div>
 <p class="status" id="status" aria-live="polite"></p>
 <button class="load-more" id="more" type="button" hidden data-i18n="more">Загрузить ещё</button>
