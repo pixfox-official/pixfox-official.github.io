@@ -6,9 +6,7 @@ coverEmoji: 🦊
 coverGradient: linear-gradient(135deg, #ff9a3d 0%, #f05b35 52%, #8d55d8 100%)
 ---
 
-# Welcome to my blog! 🦊
-
-Hello! This is the first post on the **PixFox** blog.
+Hello! This is the first post on the **PixFox** blog. 🦊
 
 I want this place to be a small journal of creative experiments. I will share what I am learning, what I am trying, and how little ideas slowly turn into projects.
 
